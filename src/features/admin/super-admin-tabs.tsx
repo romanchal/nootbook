@@ -24,8 +24,6 @@ import { UsersManager } from "./users-manager";
 import { CommissionManager } from "./commission-manager";
 import { CollegesManager } from "./colleges-manager";
 import { DisputesManager } from "@/features/disputes/disputes-manager";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import type { ComponentProps } from "react";
 
 interface SuperAdminTabsProps {
@@ -131,23 +129,23 @@ export function SuperAdminTabs({
       }}
     >
       {/* ======================================================== */}
-      {/* 1. PLATFORM OVERVIEW DASHBOARD VIEW                      */}
+      {/* 1. PLATFORM OVERVIEW DASHBOARD VIEW (3D Glossy Light-Blue) */}
       {/* ======================================================== */}
       {activeTab === "OVERVIEW" && (
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold text-white tracking-wide">
                 Platform Super Console Overview
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-purple-300/80 font-medium">
                 Multi-college infrastructure, escrow audits, and system security
               </p>
             </div>
             <div className="flex items-center gap-2">
               <Link
                 href="/admin/college"
-                className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700 transition-colors shadow-xs"
+                className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2 text-xs font-bold text-white shadow-[0_0_15px_rgba(0,210,255,0.3)] hover:scale-[1.02] transition-all"
               >
                 🏛️ Open PBCOE Campus Admin
               </Link>
@@ -158,40 +156,44 @@ export function SuperAdminTabs({
             {/* Left 7 Columns: Colleges & Commission Summary */}
             <div className="lg:col-span-7 space-y-6">
               {/* Colleges Registry Summary */}
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div className="glass-widget-3d p-6 relative">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
                   <div>
-                    <CardTitle>Registered Campus Tenants</CardTitle>
-                    <CardDescription>
+                    <h3 className="font-heading text-base font-bold text-white">
+                      Registered Campus Tenants
+                    </h3>
+                    <p className="text-xs text-slate-400">
                       {colleges.length} active college institutions
-                    </CardDescription>
+                    </p>
                   </div>
                   <button
                     onClick={() => setActiveTab("COLLEGES")}
-                    className="text-xs font-bold text-blue-600 hover:underline"
+                    className="text-xs font-bold text-cyan-400 hover:text-cyan-300 hover:underline"
                   >
                     Manage Colleges →
                   </button>
-                </CardHeader>
-                <CardContent className="space-y-2">
+                </div>
+                <div className="pt-4 space-y-2.5">
                   {colleges.map((col) => (
                     <div
                       key={col.id}
-                      className="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-800 p-3 hover:bg-slate-50/50 transition-colors"
+                      className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-3.5 hover:border-cyan-400/30 hover:bg-white/10 transition-all"
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs text-slate-900 dark:text-white">
+                          <span className="font-bold text-xs text-white">
                             {col.name}
                           </span>
-                          <Badge variant="info">{col.city}</Badge>
+                          <span className="glow-badge-cyan px-2 py-0.5 text-[10px] font-bold rounded-lg">
+                            {col.city}
+                          </span>
                         </div>
                         <div className="text-[11px] text-slate-400">
                           Slug: /{col.slug}
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        <span className="text-xs font-bold text-cyan-400">
                           {col._count.departments} Departments
                         </span>
                         <div className="text-[10px] text-slate-400">
@@ -200,67 +202,71 @@ export function SuperAdminTabs({
                       </div>
                     </div>
                   ))}
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
               {/* Commission Config Quick Glance */}
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div className="glass-widget-3d p-6 relative">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
                   <div>
-                    <CardTitle>Marketplace Commission Parameters</CardTitle>
-                    <CardDescription>
+                    <h3 className="font-heading text-base font-bold text-white">
+                      Marketplace Commission Parameters
+                    </h3>
+                    <p className="text-xs text-slate-400">
                       Double-entry fee deductions on completed student tasks
-                    </CardDescription>
+                    </p>
                   </div>
                   <button
                     onClick={() => setActiveTab("FINANCE")}
-                    className="text-xs font-bold text-blue-600 hover:underline"
+                    className="text-xs font-bold text-cyan-400 hover:text-cyan-300 hover:underline"
                   >
                     Edit Commission →
                   </button>
-                </CardHeader>
-                <CardContent className="grid grid-cols-2 gap-4">
-                  <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-4">
-                    <span className="text-xs text-slate-500">Platform Commission</span>
-                    <div className="font-heading text-2xl font-extrabold text-blue-600 mt-1">
+                </div>
+                <div className="pt-4 grid grid-cols-2 gap-4">
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                    <span className="text-xs text-slate-400">Platform Commission</span>
+                    <div className="font-heading text-2xl font-extrabold text-cyan-400 mt-1">
                       {commissionConfig.commissionBps / 100}%
                     </div>
                     <span className="text-[10px] text-slate-400">
                       {commissionConfig.commissionBps} basis points
                     </span>
                   </div>
-                  <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-4">
-                    <span className="text-xs text-slate-500">Fixed Platform Fee</span>
-                    <div className="font-heading text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                    <span className="text-xs text-slate-400">Fixed Platform Fee</span>
+                    <div className="font-heading text-2xl font-extrabold text-white mt-1">
                       ₹{(commissionConfig.fixedFeePaise / 100).toFixed(2)}
                     </div>
                     <span className="text-[10px] text-slate-400">
                       per completed escrow task
                     </span>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             </div>
 
             {/* Right 5 Columns: Global Activity & Security */}
             <div className="lg:col-span-5 space-y-6">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div className="glass-widget-3d p-6 relative">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
                   <div>
-                    <CardTitle>System Audit Stream</CardTitle>
-                    <CardDescription>Latest platform-wide actions</CardDescription>
+                    <h3 className="font-heading text-base font-bold text-white">
+                      System Audit Stream
+                    </h3>
+                    <p className="text-xs text-slate-400">Latest platform-wide actions</p>
                   </div>
                   <button
                     onClick={() => setActiveTab("AUDIT")}
-                    className="text-xs font-bold text-blue-600 hover:underline"
+                    className="text-xs font-bold text-cyan-400 hover:text-cyan-300 hover:underline"
                   >
                     View All →
                   </button>
-                </CardHeader>
-                <CardContent>
+                </div>
+                <div className="pt-4">
                   <AuditLogViewer logs={logs.slice(0, 5)} />
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             </div>
           </div>
         </div>

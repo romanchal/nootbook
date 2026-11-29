@@ -28,8 +28,6 @@ import { UsersManager } from "./users-manager";
 import { DisputesManager } from "@/features/disputes/disputes-manager";
 import { PBCOE_PAPERS } from "@/features/library/pbcoe-exam-papers-data";
 import { ExamPaperModalTrigger } from "@/features/library/exam-paper-modal";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -164,29 +162,29 @@ export function CollegeAdminTabs({
       }}
     >
       {/* ======================================================== */}
-      {/* 1. OVERVIEW DASHBOARD VIEW                               */}
+      {/* 1. OVERVIEW DASHBOARD VIEW (3D Glossy Light-Blue)        */}
       {/* ======================================================== */}
       {activeTab === "OVERVIEW" && (
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold text-white tracking-wide">
                 Campus Dashboard Overview
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-cyan-300/80 font-medium">
                 Priyadarshini Bhagwati College of Engineering, Nagpur (AUTONOMOUS)
               </p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setActiveTab("USERS")}
-                className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700 transition-colors shadow-xs"
+                className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2 text-xs font-bold text-white hover:from-blue-500 hover:to-cyan-400 transition-all shadow-[0_0_15px_rgba(0,210,255,0.3)] cursor-pointer"
               >
                 + Assign Class Admin
               </button>
               <button
                 onClick={() => setActiveTab("PAPERS")}
-                className="rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition-colors"
+                className="rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-4 py-2 text-xs font-bold text-slate-200 transition-all cursor-pointer"
               >
                 Inspect Papers
               </button>
@@ -197,147 +195,145 @@ export function CollegeAdminTabs({
             {/* Left 7 Columns: Department & Papers Status */}
             <div className="lg:col-span-7 space-y-6">
               {/* Engineering Branches Status */}
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div className="glass-widget-3d p-6 relative">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
                   <div>
-                    <CardTitle>Autonomous Engineering Departments</CardTitle>
-                    <CardDescription>
+                    <h3 className="font-heading text-base font-bold text-white">
+                      Autonomous Engineering Departments
+                    </h3>
+                    <p className="text-xs text-slate-400">
                       8 branches configured for autonomous curriculum &amp; library
-                    </CardDescription>
+                    </p>
                   </div>
                   <button
                     onClick={() => setActiveTab("BRANCHES")}
-                    className="text-xs font-bold text-blue-600 hover:underline"
+                    className="text-xs font-bold text-cyan-400 hover:text-cyan-300 hover:underline"
                   >
                     View All →
                   </button>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {depts.slice(0, 6).map((dept) => (
-                      <div
-                        key={dept.code}
-                        className="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-3"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-xs font-bold text-blue-600">
-                            {dept.code}
-                          </span>
-                          <span className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
-                            {dept.name}
-                          </span>
-                        </div>
-                        {dept.active ? (
-                          <Badge variant="success" className="text-[10px]">
-                            Live
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline" className="text-[10px] text-slate-400">
-                            Review
-                          </Badge>
-                        )}
+                </div>
+                <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {depts.slice(0, 6).map((dept) => (
+                    <div
+                      key={dept.code}
+                      className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-3.5 hover:border-cyan-400/30 hover:bg-white/10 transition-all"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="font-mono text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-lg border border-cyan-400/20">
+                          {dept.code}
+                        </span>
+                        <span className="text-xs font-semibold text-slate-200 truncate">
+                          {dept.name}
+                        </span>
                       </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                      {dept.active ? (
+                        <span className="glow-badge-emerald px-2 py-0.5 text-[10px] font-bold rounded-lg shrink-0">
+                          Live
+                        </span>
+                      ) : (
+                        <span className="bg-white/5 border border-white/10 text-slate-400 px-2 py-0.5 text-[10px] rounded-lg shrink-0">
+                          Review
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
 
               {/* Official Semester 3 Papers Summary */}
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div className="glass-widget-3d p-6 relative">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
                   <div>
-                    <CardTitle>Semester 3 Exam Papers Repository</CardTitle>
-                    <CardDescription>
+                    <h3 className="font-heading text-base font-bold text-white">
+                      Semester 3 Exam Papers Repository
+                    </h3>
+                    <p className="text-xs text-slate-400">
                       Official Term I &amp; II papers with Bloom&apos;s Taxonomy breakdown
-                    </CardDescription>
+                    </p>
                   </div>
                   <button
                     onClick={() => setActiveTab("PAPERS")}
-                    className="text-xs font-bold text-blue-600 hover:underline"
+                    className="text-xs font-bold text-cyan-400 hover:text-cyan-300 hover:underline"
                   >
                     Manage 7 Papers →
                   </button>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <div className="space-y-2">
-                    {papersList.slice(0, 3).map((paper) => (
-                      <div
-                        key={paper.id}
-                        className="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-800 p-3 hover:bg-slate-50/50 transition-colors"
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
-                              {paper.courseCode}
-                            </span>
-                            <Badge variant={paper.term === "Term I" ? "info" : "secondary"}>
-                              {paper.term}
-                            </Badge>
-                          </div>
-                          <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                            {paper.courseName}
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <span className="text-xs font-bold text-blue-600">
-                            {paper.maxMarks} Marks
+                </div>
+                <div className="pt-4 space-y-2.5">
+                  {papersList.slice(0, 3).map((paper) => (
+                    <div
+                      key={paper.id}
+                      className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-3.5 hover:bg-white/10 transition-all"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-cyan-400">
+                            {paper.courseCode}
                           </span>
-                          <div className="text-[10px] text-slate-400">
-                            {paper.duration}
-                          </div>
+                          <span className={paper.term === "Term I" ? "glow-badge-cyan px-2 py-0.2 text-[10px] rounded-md font-bold" : "glow-badge-blue px-2 py-0.2 text-[10px] rounded-md font-bold"}>
+                            {paper.term}
+                          </span>
+                        </div>
+                        <div className="text-xs text-slate-300 mt-1 font-medium">
+                          {paper.courseName}
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                      <div className="text-right">
+                        <span className="text-xs font-bold text-cyan-400">
+                          {paper.maxMarks} Marks
+                        </span>
+                        <div className="text-[10px] text-slate-400">
+                          {paper.duration}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {/* Right 5 Columns: Recent Audit & Activity */}
             <div className="lg:col-span-5 space-y-6">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div className="glass-widget-3d p-6 relative">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
                   <div>
-                    <CardTitle>Recent Campus Audit Activity</CardTitle>
-                    <CardDescription>
+                    <h3 className="font-heading text-base font-bold text-white">
+                      Recent Campus Audit Activity
+                    </h3>
+                    <p className="text-xs text-slate-400">
                       Last 5 security &amp; moderation logs
-                    </CardDescription>
+                    </p>
                   </div>
                   <button
                     onClick={() => setActiveTab("AUDIT")}
-                    className="text-xs font-bold text-blue-600 hover:underline"
+                    className="text-xs font-bold text-cyan-400 hover:text-cyan-300 hover:underline"
                   >
                     Full Log →
                   </button>
-                </CardHeader>
-                <CardContent>
+                </div>
+                <div className="pt-4">
                   <AuditLogViewer logs={logs.slice(0, 5)} />
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
               {/* Quick Escrow & Dispute Alert */}
-              <Card className="bg-gradient-to-br from-blue-50/50 to-indigo-50/50 dark:from-slate-900 dark:to-slate-800 border-blue-200/80 dark:border-blue-800">
-                <CardHeader className="pb-2">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-blue-600" />
-                    <CardTitle className="text-sm">Campus Double-Entry Escrow</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
-                  <p>
-                    All marketplace transactions for PBCOE students are held in isolated double-entry escrow.
-                  </p>
-                  <div className="flex items-center justify-between pt-2 border-t border-blue-100 dark:border-slate-800 text-[11px] font-bold">
-                    <span>Active Disputes: {openDisputesCount}</span>
-                    <button
-                      onClick={() => setActiveTab("DISPUTES")}
-                      className="text-blue-600 hover:underline"
-                    >
-                      Resolve Disputes →
-                    </button>
-                  </div>
-                </CardContent>
-              </Card>
+              <div className="glass-widget-3d glass-widget-interactive p-6 relative border-cyan-500/30">
+                <div className="flex items-center gap-2 pb-2">
+                  <ShieldCheck className="h-5 w-5 text-cyan-400" />
+                  <h4 className="text-sm font-bold text-white">Campus Double-Entry Escrow</h4>
+                </div>
+                <p className="text-xs text-slate-300/80 leading-relaxed pt-1">
+                  All marketplace transactions for PBCOE students are held in isolated double-entry escrow with cryptographically audited paise precision.
+                </p>
+                <div className="flex items-center justify-between pt-3 mt-3 border-t border-white/10 text-[11px] font-bold">
+                  <span className="text-amber-400">Active Disputes: {openDisputesCount}</span>
+                  <button
+                    onClick={() => setActiveTab("DISPUTES")}
+                    className="text-cyan-400 hover:underline"
+                  >
+                    Resolve Disputes →
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -348,71 +344,71 @@ export function CollegeAdminTabs({
       {/* ======================================================== */}
       {activeTab === "BRANCHES" && (
         <div className="space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="flex items-center justify-between border-b border-white/10 pb-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold text-white">
                 PBCOE Engineering Branches (8 Departments)
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 Control branch visibility, semester curricula, and exam papers
               </p>
             </div>
             <Link
               href="/library/ai"
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2 text-xs font-bold text-white shadow-[0_0_15px_rgba(0,210,255,0.3)] hover:scale-[1.02] transition-all"
             >
               <span>Explore AI Live Library</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <div className="rounded-2xl border border-white/10 overflow-hidden bg-white/5 backdrop-blur-md">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Code</TableHead>
-                  <TableHead>Branch Name</TableHead>
-                  <TableHead>Semesters</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+                <TableRow className="border-b border-white/10 bg-white/5">
+                  <TableHead className="text-cyan-300">Code</TableHead>
+                  <TableHead className="text-cyan-300">Branch Name</TableHead>
+                  <TableHead className="text-cyan-300">Semesters</TableHead>
+                  <TableHead className="text-cyan-300">Status</TableHead>
+                  <TableHead className="text-right text-cyan-300">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {depts.map((dept) => (
-                  <TableRow key={dept.code}>
-                    <TableCell className="font-mono font-bold text-blue-600">
+                  <TableRow key={dept.code} className="glass-table-row">
+                    <TableCell className="font-mono font-bold text-cyan-400">
                       {dept.code}
                     </TableCell>
-                    <TableCell className="font-semibold text-slate-900 dark:text-white">
+                    <TableCell className="font-semibold text-white">
                       {dept.name}
                     </TableCell>
-                    <TableCell className="text-slate-500">
+                    <TableCell className="text-slate-400">
                       {dept.semesters ?? 8} Semesters Available
                     </TableCell>
                     <TableCell>
                       {dept.active ? (
-                        <Badge variant="success" className="gap-1">
+                        <span className="glow-badge-emerald px-2 py-0.5 text-[10px] font-bold rounded-lg inline-flex items-center gap-1">
                           <CheckCircle2 className="h-3 w-3" />
                           <span>Active / Live</span>
-                        </Badge>
+                        </span>
                       ) : (
-                        <Badge variant="outline" className="gap-1 text-slate-400">
+                        <span className="bg-white/5 border border-white/10 text-slate-400 px-2 py-0.5 text-[10px] rounded-lg inline-flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           <span>Under Autonomous Review</span>
-                        </Badge>
+                        </span>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
                       {dept.active ? (
                         <Link
                           href={`/library/${dept.slug || dept.code.toLowerCase()}`}
-                          className="text-xs font-bold text-blue-600 hover:underline"
+                          className="text-xs font-bold text-cyan-400 hover:text-cyan-300 hover:underline"
                         >
                           Open Library →
                         </Link>
                       ) : (
-                        <span className="text-[11px] text-slate-400">Curriculum Pending</span>
+                        <span className="text-[11px] text-slate-500">Curriculum Pending</span>
                       )}
                     </TableCell>
                   </TableRow>
@@ -428,12 +424,12 @@ export function CollegeAdminTabs({
       {/* ======================================================== */}
       {activeTab === "PAPERS" && (
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold text-white">
                 Official Semester 3 Exam Papers Repository (7 Papers)
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 Priyadarshini Bhagwati College of Engineering Autonomous Session 2026-27
               </p>
             </div>
@@ -441,44 +437,44 @@ export function CollegeAdminTabs({
               href="/papers/PBCOE-Semester-3-Consolidated-Exam-Papers.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2 text-xs font-bold text-white shadow-[0_0_15px_rgba(0,210,255,0.3)] hover:scale-[1.02] transition-all"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Download Consolidated PDF</span>
             </a>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <div className="rounded-2xl border border-white/10 overflow-hidden bg-white/5 backdrop-blur-md">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Course Code</TableHead>
-                  <TableHead>Course Title</TableHead>
-                  <TableHead>Term</TableHead>
-                  <TableHead>Marks &amp; Duration</TableHead>
-                  <TableHead>Document No.</TableHead>
-                  <TableHead className="text-right">Inspect &amp; Print</TableHead>
+                <TableRow className="border-b border-white/10 bg-white/5">
+                  <TableHead className="text-cyan-300">Course Code</TableHead>
+                  <TableHead className="text-cyan-300">Course Title</TableHead>
+                  <TableHead className="text-cyan-300">Term</TableHead>
+                  <TableHead className="text-cyan-300">Marks &amp; Duration</TableHead>
+                  <TableHead className="text-cyan-300">Document No.</TableHead>
+                  <TableHead className="text-right text-cyan-300">Inspect &amp; Print</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {papersList.map((paper) => (
-                  <TableRow key={paper.id}>
-                    <TableCell className="font-mono font-bold text-blue-600">
+                  <TableRow key={paper.id} className="glass-table-row">
+                    <TableCell className="font-mono font-bold text-cyan-400">
                       {paper.courseCode}
                     </TableCell>
-                    <TableCell className="font-semibold text-slate-900 dark:text-white">
+                    <TableCell className="font-semibold text-white">
                       {paper.courseName}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={paper.term === "Term I" ? "info" : "secondary"}>
+                      <span className={paper.term === "Term I" ? "glow-badge-cyan px-2 py-0.5 text-[10px] rounded-lg font-bold" : "glow-badge-blue px-2 py-0.5 text-[10px] rounded-lg font-bold"}>
                         {paper.term}
-                      </Badge>
+                      </span>
                     </TableCell>
-                    <TableCell className="text-slate-600 dark:text-slate-400">
-                      <span className="font-bold text-blue-600">{paper.maxMarks} Marks</span>
-                      <span className="text-[11px] block">{paper.duration}</span>
+                    <TableCell className="text-slate-300">
+                      <span className="font-bold text-cyan-400">{paper.maxMarks} Marks</span>
+                      <span className="text-[11px] text-slate-400 block">{paper.duration}</span>
                     </TableCell>
-                    <TableCell className="font-mono text-[11px] text-slate-500">
+                    <TableCell className="font-mono text-[11px] text-slate-400">
                       {paper.docNumber}
                     </TableCell>
                     <TableCell className="text-right space-x-2">
@@ -489,9 +485,9 @@ export function CollegeAdminTabs({
                       <Link
                         href={`/library/paper/${paper.id}`}
                         target="_blank"
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/10 transition-colors"
                       >
-                        <Printer className="h-3 w-3" />
+                        <Printer className="h-3 w-3 text-cyan-400" />
                         <span>Print</span>
                       </Link>
                     </TableCell>

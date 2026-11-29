@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Users,
@@ -24,9 +23,6 @@ import {
   X,
 } from "lucide-react";
 import { signOut } from "@/features/auth/actions";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 
 export interface AdminTabItem {
   id: string;
@@ -71,16 +67,12 @@ export function ShadcnAdminLayout({
   stats,
   children,
 }: ShadcnAdminLayoutProps) {
-  const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [teamSwitcherOpen, setTeamSwitcherOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const isSuper = user.roles?.some((r) => r.name === "SUPER_ADMIN");
-  const isCollegeAdmin = user.roles?.some((r) =>
-    ["COLLEGE_ADMIN", "DEPARTMENT_ADMIN", "SUPER_ADMIN"].includes(r.name)
-  );
 
   // Keyboard shortcut Ctrl+B / Cmd+B to toggle sidebar
   useEffect(() => {
@@ -112,40 +104,45 @@ export function ShadcnAdminLayout({
     .toUpperCase();
 
   return (
-    <div className="min-h-screen bg-slate-50/60 dark:bg-slate-950 flex font-sans antialiased text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen light-blue-cosmos-bg flex font-sans antialiased text-slate-100 relative overflow-x-hidden selection:bg-cyan-500/20 selection:text-cyan-300">
+      {/* Background Cosmic Glow Lights (Light-Blue Template Signature) */}
+      <div className="fixed top-0 left-1/4 w-[600px] h-[600px] bg-blue-600/10 blur-[140px] rounded-full pointer-events-none -z-10" />
+      <div className="fixed bottom-10 right-10 w-[500px] h-[500px] bg-cyan-500/10 blur-[130px] rounded-full pointer-events-none -z-10" />
+
       {/* ============================================================ */}
-      {/* 1. DESKTOP SIDEBAR                                           */}
+      {/* 1. DESKTOP 3D GLOSSY SIDEBAR                                 */}
       {/* ============================================================ */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-40 hidden md:flex flex-col border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 transition-all duration-300 ${
-          sidebarOpen ? "w-64" : "w-16"
+        className={`fixed top-0 bottom-0 left-0 z-40 hidden md:flex flex-col glass-sidebar-3d transition-all duration-300 ${
+          sidebarOpen ? "w-64" : "w-18"
         }`}
       >
         {/* Team / Campus Switcher Header */}
-        <div className="relative p-3 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="relative p-3 border-b border-white/10">
           <button
             onClick={() => setTeamSwitcherOpen(!teamSwitcherOpen)}
-            className={`w-full flex items-center justify-between gap-2.5 rounded-xl p-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer ${
+            className={`w-full flex items-center justify-between gap-2.5 rounded-2xl p-2 text-left hover:bg-white/5 border border-transparent hover:border-white/10 transition-all cursor-pointer ${
               !sidebarOpen ? "justify-center p-1.5" : ""
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white font-bold shadow-xs ${
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white font-bold shadow-lg relative overflow-hidden ${
                   type === "COLLEGE"
-                    ? "bg-gradient-to-tr from-blue-700 to-blue-500 shadow-blue-500/20"
-                    : "bg-gradient-to-tr from-indigo-700 to-purple-600 shadow-purple-500/20"
+                    ? "bg-gradient-to-tr from-blue-700 via-blue-600 to-cyan-500 shadow-blue-500/30 border border-cyan-400/30"
+                    : "bg-gradient-to-tr from-indigo-700 via-purple-600 to-pink-500 shadow-purple-500/30 border border-purple-400/30"
                 }`}
               >
-                {type === "COLLEGE" ? "🏛️" : "👑"}
+                <div className="absolute inset-x-0 top-0 h-1/2 bg-white/20 pointer-events-none" />
+                <span className="text-lg">{type === "COLLEGE" ? "🏛️" : "👑"}</span>
               </div>
               {sidebarOpen && (
                 <div className="min-w-0 flex-1">
-                  <div className="font-heading text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                    {type === "COLLEGE" ? "PBCOE Autonomous" : "Nootbook Super Console"}
+                  <div className="font-heading text-xs font-extrabold text-white truncate tracking-wide flex items-center gap-1.5">
+                    <span>{type === "COLLEGE" ? "PBCOE AUTONOMOUS" : "NOOTBOOK SUPER"}</span>
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                    {type === "COLLEGE" ? "Nagpur Engineering" : "Platform Governance"}
+                  <div className="text-[10px] text-cyan-300/80 font-medium truncate">
+                    {type === "COLLEGE" ? "Nagpur Engineering" : "Global Platform Console"}
                   </div>
                 </div>
               )}
@@ -153,49 +150,49 @@ export function ShadcnAdminLayout({
             {sidebarOpen && <ChevronDown className="h-3.5 w-3.5 text-slate-400 shrink-0" />}
           </button>
 
-          {/* Team Switcher Dropdown */}
+          {/* Team Switcher Dropdown (Glossy Panel) */}
           {teamSwitcherOpen && (
-            <div className="absolute top-full left-2 right-2 mt-1 z-50 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-xl ring-1 ring-black/5 animate-in fade-in">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1">
-                Admin Console Workspaces
+            <div className="absolute top-full left-2 right-2 mt-2 z-50 rounded-2xl glass-widget-3d p-2 shadow-2xl animate-in fade-in zoom-in-95">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-400/80 px-2 py-1">
+                Admin Workspaces
               </div>
               <Link
                 href="/admin/college"
                 onClick={() => setTeamSwitcherOpen(false)}
-                className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors ${
+                className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-all ${
                   type === "COLLEGE"
-                    ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
-                    : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    ? "bg-blue-600/30 text-cyan-300 border border-cyan-500/30 shadow-[0_0_15px_rgba(0,210,255,0.2)]"
+                    : "text-slate-300 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                <span>🏛️</span>
+                <span className="text-base">🏛️</span>
                 <div>
                   <div>PBCOE College Admin</div>
-                  <div className="text-[10px] font-normal text-slate-500">Autonomous campus operations</div>
+                  <div className="text-[10px] font-normal text-slate-400">Autonomous campus branches</div>
                 </div>
               </Link>
               {isSuper && (
                 <Link
                   href="/admin/super"
                   onClick={() => setTeamSwitcherOpen(false)}
-                  className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors mt-1 ${
+                  className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-all mt-1 ${
                     type === "SUPER"
-                      ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
-                      : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      ? "bg-purple-600/30 text-purple-300 border border-purple-500/30 shadow-[0_0_15px_rgba(168,85,247,0.2)]"
+                      : "text-slate-300 hover:bg-white/5 hover:text-white"
                   }`}
                 >
-                  <span>👑</span>
+                  <span className="text-base">👑</span>
                   <div>
                     <div>Platform Super Admin</div>
-                    <div className="text-[10px] font-normal text-slate-500">Global system &amp; ledger</div>
+                    <div className="text-[10px] font-normal text-slate-400">Global system &amp; ledger</div>
                   </div>
                 </Link>
               )}
-              <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
+              <div className="my-1.5 border-t border-white/10" />
               <Link
                 href="/library"
                 onClick={() => setTeamSwitcherOpen(false)}
-                className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs text-slate-400 hover:text-cyan-300 hover:bg-white/5 transition-colors"
               >
                 <span>📚</span>
                 <span>Open Student Library</span>
@@ -203,7 +200,7 @@ export function ShadcnAdminLayout({
               <Link
                 href="/tasks"
                 onClick={() => setTeamSwitcherOpen(false)}
-                className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs text-slate-400 hover:text-cyan-300 hover:bg-white/5 transition-colors"
               >
                 <span>💼</span>
                 <span>Open Task Marketplace</span>
@@ -213,12 +210,12 @@ export function ShadcnAdminLayout({
         </div>
 
         {/* Sidebar Nav Items */}
-        <div className="flex-1 overflow-y-auto px-2 py-4 space-y-6">
+        <div className="flex-1 overflow-y-auto px-2.5 py-4 space-y-6">
           {/* Group 1: Campus Operations */}
           {campusTabs.length > 0 && (
             <div className="space-y-1">
               {sidebarOpen && (
-                <div className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                <div className="px-3 text-[10px] font-extrabold uppercase tracking-widest text-cyan-400/80 mb-2">
                   Campus Operations
                 </div>
               )}
@@ -230,16 +227,16 @@ export function ShadcnAdminLayout({
                     key={tab.id}
                     onClick={() => onTabChange(tab.id)}
                     title={!sidebarOpen ? tab.label : undefined}
-                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all cursor-pointer ${
                       isActive
-                        ? "bg-blue-600 text-white shadow-xs shadow-blue-600/30 font-bold"
-                        : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-gradient-to-r from-blue-600/35 to-cyan-500/15 border-l-4 border-cyan-400 text-cyan-300 shadow-[0_0_18px_rgba(0,210,255,0.2)] font-bold backdrop-blur-xs"
+                        : "text-slate-400 hover:bg-white/5 hover:text-white"
                     } ${!sidebarOpen ? "justify-center px-2" : ""}`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-cyan-400" : "text-slate-400"}`} />
                     {sidebarOpen && <span className="flex-1 text-left truncate">{tab.label}</span>}
                     {sidebarOpen && tab.badge !== undefined && tab.badge > 0 && (
-                      <span className="rounded-full bg-slate-200/80 dark:bg-slate-800 px-1.5 py-0.2 text-[10px] font-bold text-slate-700 dark:text-slate-300">
+                      <span className="rounded-full bg-blue-500/20 border border-blue-400/30 px-1.5 py-0.2 text-[10px] font-bold text-cyan-300 shadow-[0_0_8px_rgba(0,210,255,0.3)]">
                         {tab.badge}
                       </span>
                     )}
@@ -253,7 +250,7 @@ export function ShadcnAdminLayout({
           {governanceTabs.length > 0 && (
             <div className="space-y-1">
               {sidebarOpen && (
-                <div className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                <div className="px-3 text-[10px] font-extrabold uppercase tracking-widest text-cyan-400/80 mb-2">
                   Governance &amp; Users
                 </div>
               )}
@@ -265,22 +262,22 @@ export function ShadcnAdminLayout({
                     key={tab.id}
                     onClick={() => onTabChange(tab.id)}
                     title={!sidebarOpen ? tab.label : undefined}
-                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all cursor-pointer ${
                       isActive
-                        ? "bg-blue-600 text-white shadow-xs shadow-blue-600/30 font-bold"
-                        : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-gradient-to-r from-blue-600/35 to-cyan-500/15 border-l-4 border-cyan-400 text-cyan-300 shadow-[0_0_18px_rgba(0,210,255,0.2)] font-bold backdrop-blur-xs"
+                        : "text-slate-400 hover:bg-white/5 hover:text-white"
                     } ${!sidebarOpen ? "justify-center px-2" : ""}`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-cyan-400" : "text-slate-400"}`} />
                     {sidebarOpen && <span className="flex-1 text-left truncate">{tab.label}</span>}
                     {sidebarOpen && tab.badge !== undefined && tab.badge > 0 && (
                       <span
-                        className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold text-white ${
+                        className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold text-white shadow-sm ${
                           tab.badgeColor === "destructive"
-                            ? "bg-rose-500"
+                            ? "bg-rose-500/80 shadow-[0_0_8px_rgba(244,63,94,0.4)]"
                             : tab.badgeColor === "warning"
-                            ? "bg-amber-500"
-                            : "bg-blue-500"
+                            ? "bg-amber-500/80 shadow-[0_0_8px_rgba(245,158,11,0.4)]"
+                            : "bg-blue-500/80 shadow-[0_0_8px_rgba(59,130,246,0.4)]"
                         }`}
                       >
                         {tab.badge}
@@ -296,7 +293,7 @@ export function ShadcnAdminLayout({
           {systemTabs.length > 0 && (
             <div className="space-y-1">
               {sidebarOpen && (
-                <div className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                <div className="px-3 text-[10px] font-extrabold uppercase tracking-widest text-cyan-400/80 mb-2">
                   System &amp; Audit
                 </div>
               )}
@@ -308,16 +305,16 @@ export function ShadcnAdminLayout({
                     key={tab.id}
                     onClick={() => onTabChange(tab.id)}
                     title={!sidebarOpen ? tab.label : undefined}
-                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all cursor-pointer ${
                       isActive
-                        ? "bg-blue-600 text-white shadow-xs shadow-blue-600/30 font-bold"
-                        : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-gradient-to-r from-blue-600/35 to-cyan-500/15 border-l-4 border-cyan-400 text-cyan-300 shadow-[0_0_18px_rgba(0,210,255,0.2)] font-bold backdrop-blur-xs"
+                        : "text-slate-400 hover:bg-white/5 hover:text-white"
                     } ${!sidebarOpen ? "justify-center px-2" : ""}`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-cyan-400" : "text-slate-400"}`} />
                     {sidebarOpen && <span className="flex-1 text-left truncate">{tab.label}</span>}
                     {sidebarOpen && tab.badge !== undefined && tab.badge > 0 && (
-                      <span className="rounded-full bg-slate-200/80 dark:bg-slate-800 px-1.5 py-0.2 text-[10px] font-bold text-slate-700 dark:text-slate-300">
+                      <span className="rounded-full bg-white/10 px-1.5 py-0.2 text-[10px] font-bold text-slate-300">
                         {tab.badge}
                       </span>
                     )}
@@ -328,25 +325,27 @@ export function ShadcnAdminLayout({
           )}
         </div>
 
-        {/* Sidebar Footer: User Card */}
-        <div className="p-3 border-t border-slate-200/80 dark:border-slate-800">
+        {/* Sidebar Footer: User Card (Glossy finish) */}
+        <div className="p-3 border-t border-white/10">
           <div
-            className={`flex items-center gap-2.5 rounded-xl p-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 ${
+            className={`flex items-center gap-2.5 rounded-2xl p-2.5 bg-white/5 border border-white/10 shadow-lg relative overflow-hidden ${
               !sidebarOpen ? "justify-center p-1.5" : ""
             }`}
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 font-bold text-white text-xs">
+            <div className="absolute inset-x-0 top-0 h-1/2 bg-white/5 pointer-events-none" />
+            <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 font-bold text-white text-xs shadow-md">
               {initials}
+              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#0b0d20] animate-pulse" />
             </div>
             {sidebarOpen && (
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                <div className="text-xs font-bold text-white truncate">
                   {user.name || user.email || "Admin"}
                 </div>
                 <div className="flex items-center gap-1 mt-0.5">
-                  <Badge variant="info" className="px-1.5 py-0 text-[9px] font-bold">
+                  <span className="glow-badge-cyan px-1.5 py-0 text-[9px] font-extrabold rounded-md uppercase">
                     {type === "COLLEGE" ? "COLLEGE_ADMIN" : "SUPER_ADMIN"}
-                  </Badge>
+                  </span>
                 </div>
               </div>
             )}
@@ -355,7 +354,7 @@ export function ShadcnAdminLayout({
                 <button
                   type="submit"
                   title="Sign out"
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                  className="rounded-xl p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300 transition-colors cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -366,23 +365,23 @@ export function ShadcnAdminLayout({
       </aside>
 
       {/* ============================================================ */}
-      {/* 2. MOBILE DRAWER SIDEBAR                                     */}
+      {/* 2. MOBILE 3D GLOSSY DRAWER SIDEBAR                           */}
       {/* ============================================================ */}
       {mobileSidebarOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
             onClick={() => setMobileSidebarOpen(false)}
           />
-          <div className="relative flex flex-col w-72 bg-white dark:bg-slate-900 p-4 shadow-2xl z-10 animate-in slide-in-from-left duration-200">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
-              <div className="flex items-center gap-2 font-heading font-extrabold text-sm text-slate-900 dark:text-white">
+          <div className="relative flex flex-col w-72 glass-sidebar-3d p-4 shadow-2xl z-10 animate-in slide-in-from-left duration-200">
+            <div className="flex items-center justify-between pb-4 border-b border-white/10">
+              <div className="flex items-center gap-2 font-heading font-extrabold text-sm text-white">
                 <span>{type === "COLLEGE" ? "🏛️" : "👑"}</span>
                 <span>{type === "COLLEGE" ? "PBCOE College Admin" : "Super Admin"}</span>
               </div>
               <button
                 onClick={() => setMobileSidebarOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:bg-slate-100"
+                className="p-1 rounded-lg text-slate-400 hover:bg-white/10"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -401,8 +400,8 @@ export function ShadcnAdminLayout({
                     }}
                     className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold ${
                       isActive
-                        ? "bg-blue-600 text-white font-bold"
-                        : "text-slate-600 dark:text-slate-400 hover:bg-slate-100"
+                        ? "bg-gradient-to-r from-blue-600/40 to-cyan-500/20 text-cyan-300 font-bold border-l-4 border-cyan-400"
+                        : "text-slate-400 hover:bg-white/5"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
@@ -410,7 +409,7 @@ export function ShadcnAdminLayout({
                       <span>{tab.label}</span>
                     </div>
                     {tab.badge !== undefined && tab.badge > 0 && (
-                      <span className="rounded-full bg-slate-200 px-1.5 py-0.2 text-[10px] font-bold text-slate-700">
+                      <span className="rounded-full bg-cyan-500/20 px-1.5 py-0.2 text-[10px] font-bold text-cyan-300">
                         {tab.badge}
                       </span>
                     )}
@@ -419,11 +418,11 @@ export function ShadcnAdminLayout({
               })}
             </div>
 
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div className="pt-4 border-t border-white/10">
               <form action={signOut}>
                 <button
                   type="submit"
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-800 py-2.5 text-xs font-bold text-rose-600"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-rose-500/20 border border-rose-500/30 py-2.5 text-xs font-bold text-rose-300"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Sign Out</span>
@@ -435,21 +434,21 @@ export function ShadcnAdminLayout({
       )}
 
       {/* ============================================================ */}
-      {/* 3. MAIN CONTENT CONTAINER                                    */}
+      {/* 3. MAIN 3D GLOSSY CONTENT CANVAS                             */}
       {/* ============================================================ */}
       <div
         className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${
-          sidebarOpen ? "md:pl-64" : "md:pl-16"
+          sidebarOpen ? "md:pl-64" : "md:pl-18"
         }`}
       >
-        {/* Top Header Bar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 sm:px-6">
+        {/* Top 3D Glass Header Bar */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between glass-header-3d px-4 sm:px-6">
           <div className="flex items-center gap-3">
             {/* Desktop Sidebar Toggle */}
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
               title="Toggle sidebar (Ctrl+B)"
-              className="hidden md:inline-flex items-center justify-center rounded-xl p-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="hidden md:inline-flex items-center justify-center rounded-xl p-2 text-slate-400 hover:text-cyan-300 hover:bg-white/5 transition-all cursor-pointer"
             >
               <PanelLeft className="h-4 w-4" />
             </button>
@@ -457,20 +456,20 @@ export function ShadcnAdminLayout({
             {/* Mobile Sidebar Toggle */}
             <button
               onClick={() => setMobileSidebarOpen(true)}
-              className="md:hidden inline-flex items-center justify-center rounded-xl p-2 text-slate-600 hover:bg-slate-100"
+              className="md:hidden inline-flex items-center justify-center rounded-xl p-2 text-slate-400 hover:bg-white/5"
             >
               <PanelLeft className="h-5 w-5" />
             </button>
 
-            <Separator orientation="vertical" className="h-5 hidden md:block" />
+            <div className="h-5 w-px bg-white/10 hidden md:block" />
 
             {/* Breadcrumb Trail */}
-            <nav className="flex items-center gap-2 text-xs text-slate-500">
-              <Link href="/dashboard" className="hover:text-blue-600 transition-colors">
+            <nav className="flex items-center gap-2 text-xs text-slate-400">
+              <Link href="/dashboard" className="hover:text-cyan-300 transition-colors">
                 Dashboard
               </Link>
-              <span>/</span>
-              <span className="font-semibold text-slate-900 dark:text-white">
+              <span className="text-cyan-400">&gt;</span>
+              <span className="font-semibold text-white">
                 {type === "COLLEGE" ? "College Admin (PBCOE)" : "Platform Super Admin"}
               </span>
             </nav>
@@ -482,10 +481,10 @@ export function ShadcnAdminLayout({
             {isSuper && (
               <Link
                 href={type === "COLLEGE" ? "/admin/super" : "/admin/college"}
-                className={`hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold border transition-colors shadow-2xs ${
+                className={`hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all shadow-sm ${
                   type === "COLLEGE"
-                    ? "border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100"
-                    : "border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100"
+                    ? "border border-purple-500/40 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20 shadow-[0_0_12px_rgba(168,85,247,0.2)]"
+                    : "border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 shadow-[0_0_12px_rgba(0,210,255,0.2)]"
                 }`}
               >
                 <span>{type === "COLLEGE" ? "👑" : "🏛️"}</span>
@@ -497,120 +496,124 @@ export function ShadcnAdminLayout({
               href="/library"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 transition-colors"
+              className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
             >
               <span>View Library</span>
-              <ExternalLink className="h-3 w-3 text-slate-400" />
+              <ExternalLink className="h-3 w-3 text-cyan-400" />
             </Link>
           </div>
         </header>
 
         {/* Main Canvas */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
-          {/* Header Hero Area */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span
-                  className={`rounded-lg px-2.5 py-0.5 text-xs font-bold text-white shadow-2xs ${
-                    type === "COLLEGE" ? "bg-blue-700" : "bg-indigo-700"
-                  }`}
-                >
-                  {type === "COLLEGE" ? "🏛️ PBCOE Autonomous Space" : "👑 Global System Control"}
-                </span>
-                <span className="text-xs text-slate-500">{user.collegeName}</span>
+          {/* Header Hero Area in 3D Glass Widget */}
+          <div className="glass-widget-3d p-6 relative">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span
+                    className={`rounded-lg px-2.5 py-0.5 text-xs font-bold text-white shadow-md ${
+                      type === "COLLEGE"
+                        ? "bg-gradient-to-r from-blue-600 to-cyan-500 shadow-cyan-500/25"
+                        : "bg-gradient-to-r from-indigo-600 to-purple-500 shadow-purple-500/25"
+                    }`}
+                  >
+                    {type === "COLLEGE" ? "🏛️ PBCOE Autonomous Space" : "👑 Global System Control"}
+                  </span>
+                  <span className="text-xs text-slate-400">{user.collegeName}</span>
+                </div>
+                <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  {type === "COLLEGE"
+                    ? "College Administration Console"
+                    : "Nootbook Super Console"}
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-300/90 mt-1 max-w-2xl leading-relaxed">
+                  {type === "COLLEGE"
+                    ? "Manage 8 engineering branches (AI active), verify Semester 3 exam papers with Bloom's criteria, appoint class admins, and resolve escrow disputes."
+                    : "Platform governance: cross-college multi-tenancy, dispute escalation, platform commission parameters, and immutable security audit trails."}
+                </p>
               </div>
-              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                {type === "COLLEGE"
-                  ? "College Administration Console"
-                  : "Nootbook Super Console"}
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
-                {type === "COLLEGE"
-                  ? "Manage 8 engineering branches (AI active), verify Semester 3 exam papers with Bloom's criteria, appoint class admins, and resolve escrow disputes."
-                  : "Platform governance: cross-college multi-tenancy, dispute escalation, platform commission parameters, and immutable security audit trails."}
+            </div>
+          </div>
+
+          {/* 4 Signature 3D Glossy KPI Stat Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Card 1: Departments */}
+            <div className="glass-widget-3d glass-widget-interactive p-5">
+              <div className="flex items-center justify-between pb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-cyan-300/80">
+                  Engineering Branches
+                </span>
+                <div className="p-2 rounded-xl bg-blue-500/10 border border-blue-400/20 text-cyan-400">
+                  <GraduationCap className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="font-heading text-3xl font-extrabold text-white mt-1">
+                {stats.deptCount ?? 8}
+              </div>
+              <p className="text-[11px] text-emerald-400 font-semibold mt-2 flex items-center gap-1.5">
+                <Sparkles className="h-3 w-3" />
+                <span>AI Branch Active · 7 in Review</span>
+              </p>
+            </div>
+
+            {/* Card 2: Students & Class Admins */}
+            <div className="glass-widget-3d glass-widget-interactive p-5">
+              <div className="flex items-center justify-between pb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-cyan-300/80">
+                  {type === "COLLEGE" ? "Campus Students" : "Platform Users"}
+                </span>
+                <div className="p-2 rounded-xl bg-blue-500/10 border border-blue-400/20 text-blue-400">
+                  <Users className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="font-heading text-3xl font-extrabold text-white mt-1">
+                {stats.usersCount ?? 0}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-2">
+                {stats.classAdminsCount ?? 0} Class Admins assigned
+              </p>
+            </div>
+
+            {/* Card 3: Reports & Flags */}
+            <div className="glass-widget-3d glass-widget-interactive p-5">
+              <div className="flex items-center justify-between pb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-rose-300/80">
+                  Open Reports
+                </span>
+                <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-400/20 text-rose-400">
+                  <AlertTriangle className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="font-heading text-3xl font-extrabold text-white mt-1">
+                {stats.openReportsCount ?? 0}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-2">
+                Awaiting faculty review
+              </p>
+            </div>
+
+            {/* Card 4: Disputes in Escrow */}
+            <div className="glass-widget-3d glass-widget-interactive p-5">
+              <div className="flex items-center justify-between pb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-300/80">
+                  Task Disputes
+                </span>
+                <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-400/20 text-amber-400">
+                  <Scale className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="font-heading text-3xl font-extrabold text-white mt-1">
+                {stats.openDisputesCount ?? 0}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-2">
+                Locked in double-entry escrow
               </p>
             </div>
           </div>
 
-          {/* Signature Shadcn-Admin KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Card 1: Departments */}
-            <Card className="hover:border-blue-400 transition-colors">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Engineering Branches
-                </CardTitle>
-                <GraduationCap className="h-4 w-4 text-blue-600" />
-              </CardHeader>
-              <CardContent>
-                <div className="font-heading text-2xl font-extrabold text-slate-900 dark:text-white">
-                  {stats.deptCount ?? 8}
-                </div>
-                <p className="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
-                  <Sparkles className="h-3 w-3" />
-                  <span>AI Branch Active · 7 in Review</span>
-                </p>
-              </CardContent>
-            </Card>
-
-            {/* Card 2: Students & Class Admins */}
-            <Card className="hover:border-blue-400 transition-colors">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  {type === "COLLEGE" ? "Campus Students" : "Platform Users"}
-                </CardTitle>
-                <Users className="h-4 w-4 text-blue-600" />
-              </CardHeader>
-              <CardContent>
-                <div className="font-heading text-2xl font-extrabold text-slate-900 dark:text-white">
-                  {stats.usersCount ?? 0}
-                </div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  {stats.classAdminsCount ?? 0} Class Admins assigned
-                </p>
-              </CardContent>
-            </Card>
-
-            {/* Card 3: Reports & Flags */}
-            <Card className="hover:border-blue-400 transition-colors">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Open Reports
-                </CardTitle>
-                <AlertTriangle className="h-4 w-4 text-rose-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="font-heading text-2xl font-extrabold text-slate-900 dark:text-white">
-                  {stats.openReportsCount ?? 0}
-                </div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Awaiting faculty review
-                </p>
-              </CardContent>
-            </Card>
-
-            {/* Card 4: Disputes in Escrow */}
-            <Card className="hover:border-blue-400 transition-colors">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Task Disputes
-                </CardTitle>
-                <Scale className="h-4 w-4 text-amber-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="font-heading text-2xl font-extrabold text-slate-900 dark:text-white">
-                  {stats.openDisputesCount ?? 0}
-                </div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Locked in double-entry escrow
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Main Tab Content */}
-          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+          {/* Main Tab Content inside 3D Glass Widget */}
+          <div className="glass-widget-3d p-6 relative">
             {children}
           </div>
         </main>
