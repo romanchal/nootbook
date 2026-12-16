@@ -21,17 +21,18 @@ export function ContactForm() {
   });
 
   const [errors, setErrors] = useState<Partial<FormState>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [referenceId, setReferenceId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
 
   const validate = (): boolean => {
     const newErrors: Partial<FormState> = {};
 
-    if (!form.fullName.trim()) {
+    if (!form.fullName.trim() || form.fullName.trim().length < 2) {
       newErrors.fullName = "Full name is required.";
     }
 
-    if (!form.emailOrRoll.trim()) {
+    if (!form.emailOrRoll.trim() || form.emailOrRoll.trim().length < 3) {
       newErrors.emailOrRoll = "College email or student roll number is required.";
     }
 
@@ -43,49 +44,73 @@ export function ContactForm() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!validate()) return;
 
     setIsSubmitting(true);
-    // Simulate instantaneous local receipt and notification
-    setTimeout(() => {
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = (await response.json()) as {
+        ok?: boolean;
+        referenceId?: string;
+        error?: string;
+      };
+
+      if (!response.ok || !data.ok) {
+        setSubmitError(data.error || "Unable to submit your inquiry. Please try again.");
+        return;
+      }
+
+      setReferenceId(data.referenceId || "INQ-RECORDED");
+    } catch {
+      setSubmitError("Network error while sending your inquiry. Please try again.");
+    } finally {
       setIsSubmitting(false);
-      setIsSuccess(true);
-    }, 600);
+    }
   };
 
   return (
-    <section id="contact" className="py-16 md:py-24 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
+    <section
+      id="contact"
+      className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-[var(--section-py-normal)]"
+    >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950 px-3 py-1 text-xs font-bold text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-            <Mail className="h-3.5 w-3.5" />
-            <span>Campus Helpdesk &amp; Support</span>
-          </div>
-          <h2 className="font-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Contact Student Support &amp; Faculty
+        <div className="mx-auto mb-12 max-w-2xl space-y-3 text-center">
+          <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+            Contact student support and faculty
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="mx-auto max-w-[65ch] text-sm text-[var(--text-secondary)] leading-relaxed [text-wrap:pretty]">
             Have a question about an exam paper, notice an error in Bloom&apos;s marking, or need assistance with your student wallet? Reach out directly.
           </p>
         </div>
 
-        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 p-6 sm:p-10 shadow-xs">
-          {isSuccess ? (
-            <div className="py-12 text-center space-y-4">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600">
-                <CheckCircle2 className="h-8 w-8" />
+        <div className="rounded-[var(--radius-outer)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-10 shadow-[var(--shadow-surface)]">
+          {referenceId ? (
+            <div className="py-10 text-center space-y-4">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--status-success)]">
+                <CheckCircle2 className="h-6 w-6" />
               </div>
-              <h3 className="font-heading text-xl font-bold text-slate-900 dark:text-white">
-                Message Received!
+              <h3 className="text-xl font-semibold text-[var(--text-primary)]">
+                Inquiry recorded
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto leading-relaxed">
-                Thank you for reaching out. The PBCOE Academic Helpdesk and student coordinators will review your inquiry shortly.
+              <p className="mx-auto max-w-md text-sm text-[var(--text-secondary)] leading-relaxed">
+                Your inquiry has been logged for the PBCOE Academic Helpdesk under reference{" "}
+                <span className="font-mono font-medium text-[var(--text-primary)]">
+                  {referenceId}
+                </span>
+                .
               </p>
               <button
+                type="button"
                 onClick={() => {
-                  setIsSuccess(false);
+                  setReferenceId(null);
+                  setSubmitError(null);
                   setForm({
                     fullName: "",
                     emailOrRoll: "",
@@ -94,55 +119,67 @@ export function ContactForm() {
                     message: "",
                   });
                 }}
-                className="mt-4 rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white hover:bg-blue-700 transition-colors"
+                className="btn-primary inline-flex items-center justify-center rounded-[var(--radius-inner)] px-5 py-2.5 text-sm font-semibold cursor-pointer transition-colors hover:bg-[var(--accent-hover)]"
               >
-                Send Another Message
+                Send another message
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
+              {submitError && (
+                <div
+                  role="alert"
+                  className="flex items-center gap-2 rounded-[var(--radius-inner)] border border-[var(--status-danger)] bg-[var(--bg-sunken)] px-4 py-3 text-sm text-[var(--status-danger)]"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {/* Full Name */}
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <User className="h-3.5 w-3.5 text-blue-600" />
-                    <span>Full Name *</span>
+                  <label
+                    htmlFor="contact-full-name"
+                    className="flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)]"
+                  >
+                    <User className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+                    <span>Full name *</span>
                   </label>
                   <input
+                    id="contact-full-name"
                     type="text"
                     value={form.fullName}
-                    onChange={(e) =>
-                      setForm({ ...form, fullName: e.target.value })
-                    }
-                    placeholder="e.g. Romanchal Bopche"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                    placeholder="e.g. Aarav Deshmukh"
+                    className="w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)]"
                   />
                   {errors.fullName && (
-                    <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1">
-                      <AlertCircle className="h-3 w-3" />
+                    <p className="flex items-center gap-1 text-xs font-medium text-[var(--status-danger)]">
+                      <AlertCircle className="h-3.5 w-3.5" />
                       {errors.fullName}
                     </p>
                   )}
                 </div>
 
-                {/* College Email / Roll Number */}
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <Mail className="h-3.5 w-3.5 text-blue-600" />
-                    <span>College Email or Roll No. *</span>
+                  <label
+                    htmlFor="contact-email-roll"
+                    className="flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)]"
+                  >
+                    <Mail className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+                    <span>College email or roll no. *</span>
                   </label>
                   <input
+                    id="contact-email-roll"
                     type="text"
                     value={form.emailOrRoll}
-                    onChange={(e) =>
-                      setForm({ ...form, emailOrRoll: e.target.value })
-                    }
+                    onChange={(e) => setForm({ ...form, emailOrRoll: e.target.value })}
                     placeholder="e.g. 26-AI-042 or student@pbcoe.edu"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)]"
                   />
                   {errors.emailOrRoll && (
-                    <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1">
-                      <AlertCircle className="h-3 w-3" />
+                    <p className="flex items-center gap-1 text-xs font-medium text-[var(--status-danger)]">
+                      <AlertCircle className="h-3.5 w-3.5" />
                       {errors.emailOrRoll}
                     </p>
                   )}
@@ -150,18 +187,19 @@ export function ContactForm() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {/* Department Selection */}
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <BookOpen className="h-3.5 w-3.5 text-blue-600" />
-                    <span>Department / Branch</span>
+                  <label
+                    htmlFor="contact-department"
+                    className="flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)]"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+                    <span>Department</span>
                   </label>
                   <select
+                    id="contact-department"
                     value={form.department}
-                    onChange={(e) =>
-                      setForm({ ...form, department: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    onChange={(e) => setForm({ ...form, department: e.target.value })}
+                    className="w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--border-focus)]"
                   >
                     <option value="AI">Artificial Intelligence (AI)</option>
                     <option value="CSE">Computer Science and Engineering (CSE)</option>
@@ -174,58 +212,59 @@ export function ContactForm() {
                   </select>
                 </div>
 
-                {/* Topic Selection */}
                 <div className="space-y-1.5 text-left">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Topic / Category
+                  <label
+                    htmlFor="contact-topic"
+                    className="text-sm font-medium text-[var(--text-primary)]"
+                  >
+                    Topic
                   </label>
                   <select
+                    id="contact-topic"
                     value={form.topic}
-                    onChange={(e) =>
-                      setForm({ ...form, topic: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    onChange={(e) => setForm({ ...form, topic: e.target.value })}
+                    className="w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--border-focus)]"
                   >
-                    <option value="Exam Paper Feedback">Exam Paper Question Feedback</option>
-                    <option value="Bloom's Level Inquiry">Bloom&apos;s Level / CO Inquiry</option>
-                    <option value="Student Task Escrow">Student Task &amp; Wallet Escrow</option>
-                    <option value="Faculty Admin Access">Faculty / College Admin Access</option>
-                    <option value="General Support">General Student Portal Support</option>
+                    <option value="Exam Paper Feedback">Exam paper question feedback</option>
+                    <option value="Bloom's Level Inquiry">Bloom&apos;s level or CO inquiry</option>
+                    <option value="Student Task Escrow">Student task and wallet escrow</option>
+                    <option value="Faculty Admin Access">Faculty or college admin access</option>
+                    <option value="General Support">General student portal support</option>
                   </select>
                 </div>
               </div>
 
-              {/* Message */}
               <div className="space-y-1.5 text-left">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Message / Details *
+                <label
+                  htmlFor="contact-message"
+                  className="text-sm font-medium text-[var(--text-primary)]"
+                >
+                  Message *
                 </label>
                 <textarea
+                  id="contact-message"
                   rows={4}
                   value={form.message}
-                  onChange={(e) =>
-                    setForm({ ...form, message: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, message: e.target.value })}
                   placeholder="Describe your inquiry, question paper code, or task details..."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)]"
                 />
                 {errors.message && (
-                  <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1">
-                    <AlertCircle className="h-3 w-3" />
+                  <p className="flex items-center gap-1 text-xs font-medium text-[var(--status-danger)]">
+                    <AlertCircle className="h-3.5 w-3.5" />
                     {errors.message}
                   </p>
                 )}
               </div>
 
-              {/* Submit Button */}
               <div className="text-right">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-xs hover:shadow-md transition-all cursor-pointer disabled:opacity-50"
+                  className="btn-primary inline-flex items-center gap-2 rounded-[var(--radius-inner)] px-6 py-3 text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)] cursor-pointer disabled:opacity-50"
                 >
                   <Send className="h-4 w-4" />
-                  <span>{isSubmitting ? "Sending..." : "Submit Message"}</span>
+                  <span>{isSubmitting ? "Submitting..." : "Submit inquiry"}</span>
                 </button>
               </div>
             </form>

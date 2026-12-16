@@ -42,12 +42,11 @@ export default async function TaskDetailPage({ params }: TaskPageProps) {
   const statusMeta = TASK_STATUS_META[task.status];
   const deadlineInfo = formatDeadline(task.deadline);
 
-  // Check if current user has an existing bid on this task
   const myExistingBid = task.bids.find((b) => b.earnerId === user.id);
   const existingReview = task.reviews[0] || null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background ambient-mesh pb-20 md:pb-12">
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-20 lg:pb-12">
       <AppNavbar
         user={{
           id: user.id,
@@ -59,124 +58,106 @@ export default async function TaskDetailPage({ params }: TaskPageProps) {
         }}
       />
 
-      <main className="mx-auto w-full max-w-5xl px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Link href="/dashboard" className="hover:text-foreground transition-colors">
+      <main className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-8 px-4 py-8 sm:px-6">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+          <Link href="/dashboard" className="hover:text-[var(--text-primary)]">
             Dashboard
           </Link>
-          <span>/</span>
-          <Link href="/tasks" className="hover:text-foreground transition-colors">
+          <span className="text-[var(--text-muted)]">/</span>
+          <Link href="/tasks" className="hover:text-[var(--text-primary)]">
             Marketplace
           </Link>
           {isOwner && (
             <>
-              <span>/</span>
-              <Link href="/tasks/my" className="hover:text-foreground transition-colors text-amber-600 dark:text-amber-400 font-medium">
-                My Tasks
+              <span className="text-[var(--text-muted)]">/</span>
+              <Link href="/tasks/my" className="hover:text-[var(--text-primary)]">
+                My tasks
               </Link>
             </>
           )}
-          <span>/</span>
-          <span className="text-foreground font-semibold truncate max-w-[200px]">{task.title}</span>
+          <span className="text-[var(--text-muted)]">/</span>
+          <span className="font-semibold text-[var(--text-primary)] truncate max-w-[220px]">
+            {task.title}
+          </span>
         </nav>
 
-        {/* Main Task Header Card */}
-        <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-card p-6 sm:p-8 shadow-sm space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold ${
-                  typeMeta?.badgeClass ?? "bg-muted text-muted-foreground"
-                }`}
-              >
-                <span>{typeMeta?.icon}</span>
-                <span>{typeMeta?.label ?? task.type}</span>
-              </span>
-
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold ${statusMeta.badgeClass}`}
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
-                <span>{statusMeta.label}</span>
-              </span>
+        <section className="atelier-card p-6 sm:p-8 space-y-6">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--text-secondary)]">
+                <span className="rounded-[var(--radius-badge)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-primary)]">
+                  {typeMeta?.label ?? task.type}
+                </span>
+                <span className="font-medium text-[var(--text-primary)]">
+                  {statusMeta.label}
+                </span>
+              </div>
+              <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+                {task.title}
+              </h1>
+              <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--text-secondary)]">
+                <span>
+                  Posted by <strong className="text-[var(--text-primary)]">{task.student.name}</strong>
+                </span>
+                {task.subject && <span>· {task.subject.name}</span>}
+                <span className={`tabular-nums ${deadlineInfo.isPast ? "text-[var(--status-danger)] font-semibold" : ""}`}>
+                  · Deadline: {new Date(task.deadline).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} ({deadlineInfo.text})
+                </span>
+              </div>
             </div>
 
-            <div className="text-right">
-              <span className="text-[11px] uppercase tracking-wider text-muted-foreground block font-medium">
-                Task Budget
-              </span>
-              <span className="text-2xl sm:text-3xl font-extrabold text-foreground font-mono">
+            <div className="text-left sm:text-right shrink-0">
+              <span className="text-xs text-[var(--text-secondary)] block">Task budget</span>
+              <span className="font-display text-3xl font-semibold tabular-nums text-[var(--text-primary)]">
                 {formatPaiseToRupees(task.budgetPaise)}
               </span>
             </div>
           </div>
 
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
-              {task.title}
-            </h1>
-
-            <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-              <span>Posted by <strong className="text-foreground">{task.student.name}</strong></span>
-              {task.subject && (
-                <span>
-                  · Subject: <strong className="text-foreground">{task.subject.name}</strong>
-                </span>
-              )}
-              <span className={`font-mono ${deadlineInfo.isPast ? "text-destructive font-bold" : ""}`}>
-                · Deadline: {new Date(task.deadline).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} ({deadlineInfo.text})
-              </span>
-            </div>
+          <div className="space-y-1.5 text-sm text-[var(--text-primary)]">
+            <h2 className="text-sm font-semibold text-[var(--text-secondary)]">Scope</h2>
+            <p className="max-w-[65ch] whitespace-pre-wrap leading-relaxed [text-wrap:pretty]">
+              {task.description}
+            </p>
           </div>
 
-          <div className="rounded-2xl border border-border/60 bg-muted/40 p-4 text-xs text-foreground space-y-1.5">
-            <span className="font-bold text-muted-foreground block text-[10px] uppercase tracking-wider">
-              Task Scope & Description
-            </span>
-            <p className="whitespace-pre-wrap leading-relaxed">{task.description}</p>
-          </div>
-
-          {/* Task Poster Actions (e.g. Cancel if OPEN) */}
           {isOwner && task.status === "OPEN" && (
             <form
               action={async () => {
                 "use server";
                 await cancelTaskAction(taskId);
               }}
-              className="flex justify-end border-t border-border/60 pt-3"
+              className="flex justify-end border-t border-[var(--border-hairline)] pt-4"
             >
-              <Button size="sm" variant="outline" className="text-destructive hover:bg-destructive/10 text-xs rounded-xl">
-                Cancel Task
+              <Button
+                size="sm"
+                variant="outline"
+                className="text-[var(--status-danger)] border-[var(--border-hairline)]"
+              >
+                Cancel task
               </Button>
             </form>
           )}
-        </div>
+        </section>
 
-        {/* Escrow Status Card */}
         {task.escrowHold && (
-          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs flex flex-wrap items-center justify-between gap-3 shadow-2xs">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">🛡️</span>
-              <div>
-                <span className="font-bold text-emerald-800 dark:text-emerald-300">
-                  Payment Held in Escrow ({task.escrowHold.status})
-                </span>
-                <p className="text-emerald-700 dark:text-emerald-400 text-[11px] mt-0.5">
-                  {formatPaiseToRupees(task.escrowHold.amountPaise)} is held safely by Nootbook in pilot mode. Released to earner upon your acceptance.
-                </p>
-              </div>
+          <section className="atelier-card flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm">
+            <div>
+              <p className="font-semibold text-[var(--text-primary)]">
+                Escrow hold ({task.escrowHold.status})
+              </p>
+              <p className="text-sm text-[var(--text-secondary)] tabular-nums">
+                {formatPaiseToRupees(task.escrowHold.amountPaise)} held in double-entry escrow until acceptance.
+              </p>
             </div>
-            <span className="font-mono text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-500/20 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+            <span className="font-mono text-xs text-[var(--text-secondary)]">
               {task.escrowHold.paymentId}
             </span>
-          </div>
+          </section>
         )}
 
-        {/* Dispute Status Banner (if filed) */}
         {task.dispute && <DisputeBanner dispute={task.dispute} />}
 
-        {/* Delivery & Handover Box (when assigned or delivered) */}
         <DeliveryBox
           taskId={task.id}
           status={task.status}
@@ -185,7 +166,6 @@ export default async function TaskDetailPage({ params }: TaskPageProps) {
           earnerName={task.earner?.name}
         />
 
-        {/* Open Dispute Action (when active or delivered and no dispute yet) */}
         {(task.status === "ASSIGNED" || task.status === "DELIVERED") &&
           !task.dispute &&
           (isOwner || isAssignedEarner) && (
@@ -196,7 +176,6 @@ export default async function TaskDetailPage({ params }: TaskPageProps) {
             />
           )}
 
-        {/* Review Box (when completed) */}
         {task.status === "ACCEPTED" && (
           <ReviewBox
             taskId={task.id}
@@ -206,16 +185,16 @@ export default async function TaskDetailPage({ params }: TaskPageProps) {
           />
         )}
 
-        {/* Bids Section */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-foreground">Proposals & Bids</h2>
-            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
-              {task.bids.length} {task.bids.length === 1 ? "bid received" : "bids received"}
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+              Proposals and bids
+            </h2>
+            <span className="text-sm text-[var(--text-secondary)] tabular-nums">
+              {task.bids.length} {task.bids.length === 1 ? "bid" : "bids"}
             </span>
           </div>
 
-          {/* For Verified Earner: Bid Form if task is OPEN */}
           {!isOwner && isEarner && task.status === "OPEN" && !deadlineInfo.isPast && (
             <BidForm
               taskId={task.id}
@@ -224,18 +203,16 @@ export default async function TaskDetailPage({ params }: TaskPageProps) {
             />
           )}
 
-          {/* For Student Non-Earner */}
           {!isOwner && !isEarner && task.status === "OPEN" && (
-            <div className="rounded-2xl border border-border/80 bg-muted/20 p-5 text-center text-xs text-muted-foreground">
-              Are you skilled in formatting, slides, or tutoring? Apply for the{" "}
-              <Link href="/earner" className="text-amber-600 dark:text-amber-400 font-bold hover:underline">
-                Earner Role
+            <div className="atelier-card p-5 text-center text-sm text-[var(--text-secondary)]">
+              Apply for the{" "}
+              <Link href="/earner" className="font-semibold text-[var(--accent-primary)] hover:underline">
+                earner workspace
               </Link>{" "}
-              to submit bids and earn money completing tasks.
+              to submit bids on open tasks.
             </div>
           )}
 
-          {/* List of bids (visible to student owner or bidders) */}
           <BidsList
             taskId={task.id}
             taskStatus={task.status}

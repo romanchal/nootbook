@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useMemo, useState } from "react";
+import { Check, Copy, Printer, Download, Search, X } from "lucide-react";
 import { type PBCOEExamPaperData } from "./pbcoe-exam-papers-data";
 
 interface ExamPaperSheetProps {
@@ -9,122 +10,270 @@ interface ExamPaperSheetProps {
   showPrintAction?: boolean;
 }
 
+function normalizeBlTokens(raw: string): string[] {
+  return raw
+    .split(/[,/\s]+/)
+    .map((part) => part.replace(/^(?:BL|L)/i, "").trim())
+    .filter(Boolean)
+    .map((n) => `BL${n}`);
+}
+
+function normalizeCoToken(raw: string): string {
+  const digits = raw.replace(/^CO/i, "").trim().replace(/^0+/, "");
+  return digits ? `CO${digits}` : raw.trim().toUpperCase();
+}
+
 export function PBCOEExamPaperSheet({
   paper,
   onClose,
   showPrintAction = true,
 }: ExamPaperSheetProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedBl, setSelectedBl] = useState<string>("ALL");
+  const [selectedCo, setSelectedCo] = useState<string>("ALL");
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const blOptions = useMemo(() => {
+    const set = new Set<string>();
+    paper.questions.forEach((q) => {
+      if (!q.isOrDivider && q.bl) {
+        normalizeBlTokens(q.bl).forEach((token) => set.add(token));
+      }
+    });
+    return Array.from(set).sort();
+  }, [paper.questions]);
+
+  const coOptions = useMemo(() => {
+    const set = new Set<string>();
+    paper.questions.forEach((q) => {
+      if (!q.isOrDivider && q.co) {
+        set.add(normalizeCoToken(q.co));
+      }
+    });
+    return Array.from(set).sort();
+  }, [paper.questions]);
+
+  const isFiltered =
+    searchQuery.trim().length > 0 || selectedBl !== "ALL" || selectedCo !== "ALL";
+
+  const visibleQuestions = useMemo(() => {
+    if (!isFiltered) return paper.questions;
+
+    const queryLower = searchQuery.trim().toLowerCase();
+    return paper.questions.filter((q) => {
+      if (q.isOrDivider) return false;
+      const matchesText =
+        !queryLower ||
+        q.question.toLowerCase().includes(queryLower) ||
+        q.qNo.toLowerCase().includes(queryLower);
+      const matchesBl =
+        selectedBl === "ALL" || normalizeBlTokens(q.bl).includes(selectedBl);
+      const matchesCo =
+        selectedCo === "ALL" || normalizeCoToken(q.co) === selectedCo;
+      return matchesText && matchesBl && matchesCo;
+    });
+  }, [isFiltered, paper.questions, searchQuery, selectedBl, selectedCo]);
+
+  const matchingCount = useMemo(
+    () => visibleQuestions.filter((q) => !q.isOrDivider).length,
+    [visibleQuestions],
+  );
+
   function handlePrint() {
     window.print();
   }
 
+  async function handleCopyShareLink() {
+    const url =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/library/paper/${paper.id}`
+        : `/library/paper/${paper.id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      setCopiedLink(false);
+    }
+  }
+
   return (
-    <div className="bg-white text-slate-900 shadow-xl border border-slate-300 rounded-2xl max-w-4xl mx-auto p-6 sm:p-10 font-sans print:shadow-none print:border-none print:p-0 print:m-0 print:max-w-none">
+    <div className="mx-auto max-w-4xl rounded-[var(--radius-outer)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-10 text-[var(--text-primary)] shadow-[var(--shadow-surface)] print:max-w-none print:border-none print:p-0 print:shadow-none">
       {/* Top Action Bar (hidden in print) */}
-      <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4 mb-6 print:hidden">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800 border border-blue-200">
-            <span>🏛️</span>
-            <span>PBCOE Official Paper</span>
-          </span>
-          <span className="font-mono text-xs text-slate-500 font-semibold">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4 print:hidden">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-mono text-xs font-medium text-[var(--text-secondary)]">
             {paper.docNumber}
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopyShareLink}
+            className="inline-flex items-center gap-1.5 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-active)] cursor-pointer"
+          >
+            {copiedLink ? (
+              <Check className="h-4 w-4 text-[var(--status-success)]" />
+            ) : (
+              <Copy className="h-4 w-4 text-[var(--text-secondary)]" />
+            )}
+            <span>{copiedLink ? "Link copied" : "Share link"}</span>
+          </button>
+
           {showPrintAction && (
             <button
+              type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-active)] cursor-pointer"
             >
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6.72 13.829c-.24-1.222.72-2.329 1.96-2.329h6.64c1.24 0 2.2 1.107 1.96 2.329m-10.56 0A3.75 3.75 0 006 17.25v2.25h12v-2.25a3.75 3.75 0 00-.72-3.421m-10.56 0A3.75 3.75 0 016 10.5V6a2.25 2.25 0 012.25-2.25h7.5A2.25 2.25 0 0118 6v4.5a3.75 3.75 0 01-1.28 2.829" />
-              </svg>
-              <span>Print / Save PDF</span>
+              <Printer className="h-4 w-4 text-[var(--text-secondary)]" />
+              <span>Print sheet</span>
             </button>
           )}
 
           <a
             href="/papers/PBCOE-Semester-3-Consolidated-Exam-Papers.pdf"
             download={`${paper.courseCode}-${paper.term.replace(" ", "")}.pdf`}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-800 transition-colors shadow-2xs"
+            className="btn-primary inline-flex items-center gap-1.5 rounded-[var(--radius-inner)] px-3.5 py-1.5 text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)]"
           >
-            <span>⬇️ Original PDF</span>
+            <Download className="h-4 w-4" />
+            <span>Original PDF</span>
           </a>
 
           {onClose && (
             <button
+              type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-300 p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors cursor-pointer"
-              title="Close paper"
+              aria-label="Close paper"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-active)] hover:text-[var(--text-primary)] cursor-pointer"
             >
-              <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Interactive Search & Bloom/CO Filter Toolbar (hidden in print) */}
+      <div className="mb-6 flex flex-col gap-3 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] p-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search questions inside this paper..."
+            aria-label="Search questions inside paper"
+            className="w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] py-2 pl-9 pr-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)]"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Filter by Bloom level"
+            value={selectedBl}
+            onChange={(e) => setSelectedBl(e.target.value)}
+            className="rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--border-focus)]"
+          >
+            <option value="ALL">All Bloom levels</option>
+            {blOptions.map((bl) => (
+              <option key={bl} value={bl}>
+                {bl}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by Course Outcome"
+            value={selectedCo}
+            onChange={(e) => setSelectedCo(e.target.value)}
+            className="rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--border-focus)]"
+          >
+            <option value="ALL">All outcomes</option>
+            {coOptions.map((co) => (
+              <option key={co} value={co}>
+                {co}
+              </option>
+            ))}
+          </select>
+
+          {isFiltered && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedBl("ALL");
+                setSelectedCo("ALL");
+              }}
+              className="rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              Reset ({matchingCount})
             </button>
           )}
         </div>
       </div>
 
       {/* Official PBCOE Institution Header */}
-      <header className="text-center space-y-1 border-b-2 border-slate-900 pb-4 mb-4">
-        <p className="text-[11px] font-mono font-bold tracking-wider text-slate-600 uppercase text-right">
+      <header className="mb-5 border-b border-[var(--text-primary)] pb-4 text-center space-y-1">
+        <p className="text-right font-mono text-xs font-medium text-[var(--text-secondary)]">
           {paper.docNumber}
         </p>
-        <p className="text-xs sm:text-sm font-semibold tracking-wide text-slate-700 uppercase">
+        <p className="text-sm font-medium text-[var(--text-secondary)]">
           Lokmanya Tilak Jankalyan Shikshan Sanstha&apos;s
         </p>
-        <h1 className="text-lg sm:text-2xl font-black tracking-tight text-slate-950 uppercase">
-          PRIYADARSHINI BHAGWATI COLLEGE OF ENGINEERING, NAGPUR
+        <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+          Priyadarshini Bhagwati College of Engineering, Nagpur
         </h1>
-        <p className="text-xs sm:text-sm font-medium text-slate-700">
-          An Autonomous Institution Affiliated to R.T.M. Nagpur University, Nagpur
-        </p>
-        <p className="text-xs font-bold text-slate-800">
-          Accredited with Grade &apos;A&apos; by NAAC
+        <p className="text-sm text-[var(--text-secondary)]">
+          An Autonomous Institution Affiliated to R.T.M. Nagpur University, Nagpur · Accredited Grade &apos;A&apos; by NAAC
         </p>
         <div className="pt-2">
-          <p className="text-sm sm:text-base font-bold text-blue-900 tracking-wide">
+          <p className="text-base font-semibold text-[var(--text-primary)]">
             {paper.department}
           </p>
-          <p className="text-xs sm:text-sm font-black text-slate-900 uppercase">
-            Exam :- {paper.term}
+          <p className="text-sm font-medium text-[var(--text-secondary)]">
+            Examination: {paper.term}
           </p>
         </div>
       </header>
 
       {/* Exam Meta Table */}
-      <div className="border border-slate-900 rounded-sm mb-4 text-xs font-semibold">
-        <div className="grid grid-cols-1 sm:grid-cols-2 border-b border-slate-900">
-          <div className="p-2 border-b sm:border-b-0 sm:border-r border-slate-900">
-            <span className="font-bold">Semester:</span> {paper.semester}
+      <div className="mb-5 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] text-sm">
+        <div className="grid grid-cols-1 border-b border-[var(--border-hairline)] sm:grid-cols-2">
+          <div className="border-b border-[var(--border-hairline)] p-3 sm:border-b-0 sm:border-r">
+            <span className="text-[var(--text-secondary)]">Semester:</span>{" "}
+            <span className="font-semibold">{paper.semester}</span>
           </div>
-          <div className="p-2">
-            <span className="font-bold">Session:</span> {paper.session}
+          <div className="p-3 tabular-nums">
+            <span className="text-[var(--text-secondary)]">Session:</span>{" "}
+            <span className="font-semibold">{paper.session}</span>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 border-b border-slate-900">
-          <div className="p-2 border-b sm:border-b-0 sm:border-r border-slate-900">
-            <span className="font-bold">Course Code:</span> {paper.courseCode}
+        <div className="grid grid-cols-1 border-b border-[var(--border-hairline)] sm:grid-cols-2">
+          <div className="border-b border-[var(--border-hairline)] p-3 sm:border-b-0 sm:border-r">
+            <span className="text-[var(--text-secondary)]">Course code:</span>{" "}
+            <span className="font-mono font-medium">{paper.courseCode}</span>
           </div>
-          <div className="p-2">
-            <span className="font-bold">Course:</span> {paper.courseName}
+          <div className="p-3">
+            <span className="text-[var(--text-secondary)]">Course:</span>{" "}
+            <span className="font-semibold">{paper.courseName}</span>
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2">
-          <div className="p-2 border-b sm:border-b-0 sm:border-r border-slate-900">
-            <span className="font-bold">Duration:</span> {paper.duration}
+          <div className="border-b border-[var(--border-hairline)] p-3 sm:border-b-0 sm:border-r tabular-nums">
+            <span className="text-[var(--text-secondary)]">Duration:</span>{" "}
+            <span className="font-semibold">{paper.duration}</span>
           </div>
-          <div className="p-2">
-            <span className="font-bold">Max. Marks:</span> {paper.maxMarks}
+          <div className="p-3 tabular-nums">
+            <span className="text-[var(--text-secondary)]">Maximum marks:</span>{" "}
+            <span className="font-semibold">{paper.maxMarks}</span>
           </div>
         </div>
       </div>
 
       {/* Instructions */}
-      <div className="mb-4 text-xs text-slate-800 space-y-0.5 bg-slate-50 p-3 rounded border border-slate-200">
-        <p className="font-bold text-slate-900">Instructions :-</p>
+      <div className="mb-5 space-y-1 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] p-4 text-sm text-[var(--text-secondary)]">
+        <p className="font-semibold text-[var(--text-primary)]">Instructions</p>
         {paper.instructions.map((inst, idx) => (
           <p key={idx} className="leading-snug">
             {inst}
@@ -133,72 +282,79 @@ export function PBCOEExamPaperSheet({
       </div>
 
       {/* Official Questions Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse border border-slate-900 text-xs sm:text-sm">
-          <thead>
-            <tr className="bg-slate-100 border-b border-slate-900 text-slate-950 font-bold">
-              <th className="border-r border-slate-900 p-2.5 text-center w-16 sm:w-20">
-                Q. No.
-              </th>
-              <th className="border-r border-slate-900 p-2.5 text-left">
-                Questions
-              </th>
-              <th className="border-r border-slate-900 p-2 text-center w-14 sm:w-16">
-                Marks
-              </th>
-              <th className="border-r border-slate-900 p-2 text-center w-12 sm:w-14">
-                BL
-              </th>
-              <th className="p-2 text-center w-12 sm:w-14">
-                CO
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {paper.questions.map((q, idx) => {
-              if (q.isOrDivider) {
-                return (
-                  <tr key={idx} className="bg-slate-50 border-y border-slate-900 font-bold">
-                    <td
-                      colSpan={5}
-                      className="py-1 text-center font-black tracking-widest text-slate-900 text-xs"
+      {visibleQuestions.length === 0 ? (
+        <div className="rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-8 text-center text-sm text-[var(--text-secondary)]">
+          No questions match the current search or Bloom/CO filter.
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-[var(--radius-inner)] border border-[var(--border-hairline)]">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-secondary)] font-semibold">
+                <th className="w-20 border-r border-[var(--border-hairline)] p-3 text-center">
+                  Q. No.
+                </th>
+                <th className="border-r border-[var(--border-hairline)] p-3 text-left">
+                  Questions
+                </th>
+                <th className="w-16 border-r border-[var(--border-hairline)] p-3 text-center">
+                  Marks
+                </th>
+                <th className="w-16 border-r border-[var(--border-hairline)] p-3 text-center">
+                  BL
+                </th>
+                <th className="w-16 p-3 text-center">CO</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleQuestions.map((q, idx) => {
+                if (q.isOrDivider) {
+                  return (
+                    <tr
+                      key={idx}
+                      className="border-y border-[var(--border-hairline)] bg-[var(--bg-sunken)] font-semibold"
                     >
-                      OR
+                      <td
+                        colSpan={5}
+                        className="py-1.5 text-center text-xs tracking-widest text-[var(--text-secondary)]"
+                      >
+                        OR
+                      </td>
+                    </tr>
+                  );
+                }
+
+                return (
+                  <tr
+                    key={idx}
+                    className="border-b border-[var(--border-subtle)] transition-colors hover:bg-[var(--bg-surface-active)] last:border-b-0"
+                  >
+                    <td className="border-r border-[var(--border-hairline)] p-3 text-center font-semibold text-[var(--text-primary)] align-top tabular-nums">
+                      {q.qNo}
+                    </td>
+                    <td className="border-r border-[var(--border-hairline)] p-3 text-[var(--text-primary)] leading-relaxed whitespace-pre-line align-top">
+                      {q.question}
+                    </td>
+                    <td className="border-r border-[var(--border-hairline)] p-3 text-center font-semibold text-[var(--text-primary)] align-top tabular-nums">
+                      {q.marks}
+                    </td>
+                    <td className="border-r border-[var(--border-hairline)] p-3 text-center font-medium text-[var(--text-secondary)] align-top tabular-nums">
+                      {q.bl}
+                    </td>
+                    <td className="p-3 text-center font-medium text-[var(--text-secondary)] align-top tabular-nums">
+                      {q.co}
                     </td>
                   </tr>
                 );
-              }
-
-              return (
-                <tr
-                  key={idx}
-                  className="border-b border-slate-300 hover:bg-blue-50/30 transition-colors"
-                >
-                  <td className="border-r border-slate-900 p-2.5 text-center font-bold text-slate-900 align-top">
-                    {q.qNo}
-                  </td>
-                  <td className="border-r border-slate-900 p-2.5 text-slate-900 leading-relaxed whitespace-pre-line align-top">
-                    {q.question}
-                  </td>
-                  <td className="border-r border-slate-900 p-2 text-center font-bold text-slate-900 align-top">
-                    {q.marks}
-                  </td>
-                  <td className="border-r border-slate-900 p-2 text-center font-semibold text-slate-700 align-top">
-                    {q.bl}
-                  </td>
-                  <td className="p-2 text-center font-semibold text-slate-700 align-top">
-                    {q.co}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {/* Footer */}
-      <footer className="mt-8 pt-4 border-t border-slate-300 flex items-center justify-between text-[11px] text-slate-500 font-medium">
-        <span>PBCOE Autonomous Consolidated Exam Papers — Semester III</span>
+      <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-4 text-xs text-[var(--text-secondary)]">
+        <span>PBCOE Autonomous Consolidated Exam Papers · Semester III</span>
         <span>Grade &apos;A&apos; NAAC Accredited</span>
       </footer>
     </div>

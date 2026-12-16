@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { uploadResource } from "./actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -72,18 +73,19 @@ export function UploadForm({ subjects, preselectedSubjectId }: UploadFormProps) 
 
   if (success) {
     return (
-      <div className="rounded-xl border bg-card p-8 text-center space-y-4">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
-          <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-          </svg>
+      <div className="py-6 text-center space-y-4">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--status-success)]">
+          <Check className="h-6 w-6" />
         </div>
-        <h2 className="text-xl font-bold tracking-tight">Upload Submitted for Review!</h2>
-        <p className="text-sm text-muted-foreground max-w-md mx-auto">
-          Your file has been placed in the <span className="font-semibold text-foreground">Pending Queue</span>.
-          Your Class Admin will review and verify it for academic accuracy before it goes live in the library.
+        <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+          Upload submitted for review
+        </h2>
+        <p className="mx-auto max-w-md text-sm text-[var(--text-secondary)]">
+          Your file has been placed in the{" "}
+          <span className="font-semibold text-[var(--text-primary)]">pending queue</span>. Your
+          class admin will review and verify it for academic accuracy before publication.
         </p>
-        <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
+        <div className="flex flex-col justify-center gap-2 pt-2 sm:flex-row">
           <Button
             onClick={() => {
               setSuccess(false);
@@ -93,10 +95,10 @@ export function UploadForm({ subjects, preselectedSubjectId }: UploadFormProps) 
             }}
             variant="outline"
           >
-            Upload Another Resource
+            Upload another resource
           </Button>
           <Link href="/library" className={buttonVariants({ variant: "default" })}>
-            Return to Library
+            Return to library
           </Link>
         </div>
       </div>
@@ -104,14 +106,13 @@ export function UploadForm({ subjects, preselectedSubjectId }: UploadFormProps) 
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 rounded-xl border bg-card p-6 shadow-xs">
+    <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive">
+        <div className="rounded-[var(--radius-inner)] border border-[var(--status-danger)] bg-[var(--bg-sunken)] p-3 text-xs text-[var(--status-danger)]">
           {error}
         </div>
       )}
 
-      {/* Subject Selector */}
       <div className="space-y-2">
         <Label htmlFor="subjectSelect">Subject</Label>
         <select
@@ -119,9 +120,9 @@ export function UploadForm({ subjects, preselectedSubjectId }: UploadFormProps) 
           value={selectedSubjectId}
           onChange={(e) => setSelectedSubjectId(e.target.value)}
           required
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--border-focus)]"
         >
-          <option value="">-- Choose Subject --</option>
+          <option value="">Select subject</option>
           {subjects.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name} ({s.code ?? "Core"}) — {s.departmentName} Sem {s.semester}
@@ -130,15 +131,14 @@ export function UploadForm({ subjects, preselectedSubjectId }: UploadFormProps) 
         </select>
       </div>
 
-      {/* Resource Category */}
       <div className="space-y-2">
-        <Label htmlFor="typeSelect">Resource Category</Label>
+        <Label htmlFor="typeSelect">Resource category</Label>
         <select
           id="typeSelect"
           value={type}
           onChange={(e) => setType(e.target.value as ResourceType)}
           required
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--border-focus)]"
         >
           {Object.entries(RESOURCE_TYPE_META).map(([val, meta]) => (
             <option key={val} value={val}>
@@ -148,9 +148,8 @@ export function UploadForm({ subjects, preselectedSubjectId }: UploadFormProps) 
         </select>
       </div>
 
-      {/* File Upload Picker */}
       <div className="space-y-2">
-        <Label htmlFor="fileInput">Document or File (Max 25 MB)</Label>
+        <Label htmlFor="fileInput">Document or file (Max 25 MB)</Label>
         <Input
           id="fileInput"
           type="file"
@@ -160,16 +159,15 @@ export function UploadForm({ subjects, preselectedSubjectId }: UploadFormProps) 
             const selected = e.target.files?.[0];
             setFile(selected ?? null);
           }}
-          className="file:mr-3 file:rounded-md file:border-0 file:bg-primary/10 file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-primary"
+          className="file:mr-3 file:rounded-[var(--radius-inner)] file:border-0 file:bg-[var(--bg-sunken)] file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-[var(--text-primary)]"
         />
-        <p className="text-[11px] text-muted-foreground">
-          Accepted: PDF, Word, PowerPoint, or clear scanner images.
+        <p className="text-xs text-[var(--text-secondary)]">
+          Accepted: PDF, Word, PowerPoint, or clear scanned images.
         </p>
       </div>
 
-      {/* Title */}
       <div className="space-y-2">
-        <Label htmlFor="titleInput">Resource Title</Label>
+        <Label htmlFor="titleInput">Resource title</Label>
         <Input
           id="titleInput"
           value={title}
@@ -181,10 +179,9 @@ export function UploadForm({ subjects, preselectedSubjectId }: UploadFormProps) 
         />
       </div>
 
-      {/* Academic Year & Exam Type */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="academicYearInput">Academic Year</Label>
+          <Label htmlFor="academicYearInput">Academic year</Label>
           <Input
             id="academicYearInput"
             value={academicYear}
@@ -194,7 +191,7 @@ export function UploadForm({ subjects, preselectedSubjectId }: UploadFormProps) 
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="examTypeInput">Exam Type / Tag</Label>
+          <Label htmlFor="examTypeInput">Exam type / tag</Label>
           <Input
             id="examTypeInput"
             value={examType}
@@ -204,9 +201,8 @@ export function UploadForm({ subjects, preselectedSubjectId }: UploadFormProps) 
         </div>
       </div>
 
-      {/* Description */}
       <div className="space-y-2">
-        <Label htmlFor="descInput">Description (Optional)</Label>
+        <Label htmlFor="descInput">Description (optional)</Label>
         <Input
           id="descInput"
           value={description}
@@ -216,9 +212,8 @@ export function UploadForm({ subjects, preselectedSubjectId }: UploadFormProps) 
         />
       </div>
 
-      {/* Tags */}
       <div className="space-y-2">
-        <Label htmlFor="tagsInput">Tags (Optional, comma-separated)</Label>
+        <Label htmlFor="tagsInput">Tags (optional, comma-separated)</Label>
         <Input
           id="tagsInput"
           value={tags}
@@ -227,10 +222,13 @@ export function UploadForm({ subjects, preselectedSubjectId }: UploadFormProps) 
         />
       </div>
 
-      {/* Submit Button */}
-      <Button type="submit" disabled={loading} className="w-full">
-        {loading ? "Submitting for Review…" : "Submit Resource for Verification"}
-      </Button>
+      <button
+        type="submit"
+        disabled={loading}
+        className="btn-primary h-10 w-full rounded-[var(--radius-inner)] text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50 cursor-pointer"
+      >
+        {loading ? "Submitting for review..." : "Submit resource for verification"}
+      </button>
     </form>
   );
 }

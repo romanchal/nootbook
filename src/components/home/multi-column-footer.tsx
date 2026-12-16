@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { MessageSquare } from "lucide-react";
 
-// Inline lightweight SVG icons for social platforms
 function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
@@ -20,47 +19,38 @@ function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-function TwitterIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  );
-}
-
 export function MultiColumnFooter() {
   return (
-    <footer className="bg-slate-900 text-slate-300 border-t border-slate-800 text-xs">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-          {/* Column 1: Brand & College Info */}
+    <footer className="bg-[var(--bg-sunken)] text-[var(--text-secondary)]">
+      <div className="mx-auto max-w-[var(--container-max)] px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
+          {/* Column 1: Brand & Campus Info */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold">
-                📖
+              <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-inner)] bg-[var(--accent-primary)] text-[var(--accent-foreground)] font-display text-sm font-semibold">
+                N
               </div>
-              <span className="font-heading text-xl font-extrabold text-white">
+              <span className="font-display text-lg font-semibold text-[var(--text-primary)]">
                 Nootbook
               </span>
             </div>
 
-            <p className="text-slate-400 text-xs leading-relaxed max-w-sm">
-              Official academic repository and peer task platform for Priyadarshini Bhagwati College of Engineering, Nagpur (AUTONOMOUS). Designed for student excellence, verifiable exam records, and collaborative campus learning.
+            <p className="max-w-sm text-sm text-[var(--text-secondary)] leading-relaxed">
+              Academic repository and peer task platform for Priyadarshini Bhagwati College of Engineering, Nagpur (Autonomous).
             </p>
 
-            <div className="text-[11px] text-slate-400 space-y-1">
-              <div>📍 Harpur Nagar, Umrer Road, Nagpur, Maharashtra 440024</div>
-              <div>🏛️ Autonomous Academic Cell · Affiliated to Nagpur Board</div>
+            <div className="space-y-1 text-xs text-[var(--text-secondary)]">
+              <div>Harpur Nagar, Umrer Road, Nagpur, Maharashtra 440024</div>
+              <div>Autonomous Academic Cell · Affiliated to Nagpur Board</div>
             </div>
 
-            {/* Social Links */}
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex items-center gap-2 pt-1">
               <a
                 href="https://github.com/romanchal/nootbook"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="GitHub Repository"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors"
+                aria-label="GitHub repository"
+                className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
               >
                 <GithubIcon className="h-4 w-4" />
               </a>
@@ -68,91 +58,65 @@ export function MultiColumnFooter() {
                 href="https://linkedin.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="LinkedIn Profile"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors"
+                aria-label="LinkedIn profile"
+                className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
               >
                 <LinkedinIcon className="h-4 w-4" />
               </a>
               <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Twitter Community"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors"
-              >
-                <TwitterIcon className="h-4 w-4" />
-              </a>
-              <a
                 href="#contact"
-                aria-label="Community Support"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors"
+                aria-label="Community support"
+                className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
               >
                 <MessageSquare className="h-4 w-4" />
               </a>
             </div>
           </div>
 
-          {/* Column 2: 8 Engineering Branches */}
+          {/* Column 2: Engineering Branches */}
           <div className="space-y-3">
-            <h4 className="font-heading font-bold text-white text-xs uppercase tracking-wider">
-              Engineering Branches
+            <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+              Engineering branches
             </h4>
-            <ul className="space-y-2 text-slate-400">
+            <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
               <li>
                 <Link
                   href="/library/ai"
-                  className="hover:text-blue-400 flex items-center gap-1.5 font-bold text-blue-400"
+                  className="font-semibold text-[var(--accent-primary)] hover:underline"
                 >
-                  <span>Artificial Intelligence (AI)</span>
-                  <span className="rounded bg-blue-900/60 text-[9px] px-1 text-blue-300">
-                    LIVE
-                  </span>
+                  Artificial Intelligence (AI)
                 </Link>
               </li>
-              <li>
-                <span className="hover:text-white">Computer Science &amp; Eng.</span>
-              </li>
-              <li>
-                <span className="hover:text-white">Information Technology</span>
-              </li>
-              <li>
-                <span className="hover:text-white">Electrical Engineering</span>
-              </li>
-              <li>
-                <span className="hover:text-white">Electronics &amp; Communication</span>
-              </li>
-              <li>
-                <span className="hover:text-white">Electronics &amp; Telecom</span>
-              </li>
-              <li>
-                <span className="hover:text-white">Civil Engineering</span>
-              </li>
-              <li>
-                <span className="hover:text-white">Mechanical Engineering</span>
-              </li>
+              <li>Computer Science &amp; Eng.</li>
+              <li>Information Technology</li>
+              <li>Electrical Engineering</li>
+              <li>Electronics &amp; Communication</li>
+              <li>Electronics &amp; Telecom</li>
+              <li>Civil Engineering</li>
+              <li>Mechanical Engineering</li>
             </ul>
           </div>
 
-          {/* Column 3: Academic Papers & Syllabi */}
+          {/* Column 3: Official Papers */}
           <div className="space-y-3">
-            <h4 className="font-heading font-bold text-white text-xs uppercase tracking-wider">
-              Official Papers
+            <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+              Official papers
             </h4>
-            <ul className="space-y-2 text-slate-400">
+            <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
               <li>
-                <a href="#papers" className="hover:text-white">
-                  Semester 3 Term I Papers
+                <a href="#papers" className="hover:text-[var(--text-primary)]">
+                  Semester 3 Term I papers
                 </a>
               </li>
               <li>
-                <a href="#papers" className="hover:text-white">
-                  Semester 3 Term II Papers
+                <a href="#papers" className="hover:text-[var(--text-primary)]">
+                  Semester 3 Term II papers
                 </a>
               </li>
               <li>
                 <Link
                   href="/library/paper/res-pbcoe-ds-term1"
-                  className="hover:text-white"
+                  className="hover:text-[var(--text-primary)]"
                 >
                   Data Structure (AI301T)
                 </Link>
@@ -160,25 +124,25 @@ export function MultiColumnFooter() {
               <li>
                 <Link
                   href="/library/paper/res-pbcoe-java-term1"
-                  className="hover:text-white"
+                  className="hover:text-[var(--text-primary)]"
                 >
-                  Java OOP (BAID302T)
+                  Java OOP (AI302T)
                 </Link>
               </li>
               <li>
                 <Link
                   href="/library/paper/res-pbcoe-eco-term1"
-                  className="hover:text-white"
+                  className="hover:text-[var(--text-primary)]"
                 >
-                  Operating System (BAID303T)
+                  Engineering Economics (HUM305T)
                 </Link>
               </li>
               <li>
                 <Link
                   href="/library/paper/res-pbcoe-evs-term2"
-                  className="hover:text-white"
+                  className="hover:text-[var(--text-primary)]"
                 >
-                  Applied Mathematics III (BCAD301T)
+                  Environmental Science (HUT306T)
                 </Link>
               </li>
               <li>
@@ -186,78 +150,69 @@ export function MultiColumnFooter() {
                   href="/papers/PBCOE-Semester-3-Consolidated-Exam-Papers.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-400 hover:underline"
+                  className="font-medium text-[var(--accent-primary)] hover:underline"
                 >
-                  Download Consolidated PDF ↓
+                  Download consolidated PDF
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Portals & Governance */}
+          {/* Column 4: Campus Portals */}
           <div className="space-y-3">
-            <h4 className="font-heading font-bold text-white text-xs uppercase tracking-wider">
-              Campus Portals
+            <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+              Campus portals
             </h4>
-            <ul className="space-y-2 text-slate-400">
+            <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
               <li>
-                <Link
-                  href="/admin/college"
-                  className="hover:text-blue-400 flex items-center gap-1"
-                >
-                  <span>🏛️</span>
-                  <span>College Admin Console</span>
+                <Link href="/admin/college" className="hover:text-[var(--text-primary)]">
+                  College admin console
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/admin/super"
-                  className="hover:text-indigo-400 flex items-center gap-1"
-                >
-                  <span>👑</span>
-                  <span>Super Admin Console</span>
+                <Link href="/admin/super" className="hover:text-[var(--text-primary)]">
+                  Super admin console
                 </Link>
               </li>
               <li>
-                <Link href="/library" className="hover:text-white">
-                  Academic Library
+                <Link href="/library" className="hover:text-[var(--text-primary)]">
+                  Academic library
                 </Link>
               </li>
               <li>
-                <Link href="/tasks" className="hover:text-white">
-                  Task Marketplace
+                <Link href="/tasks" className="hover:text-[var(--text-primary)]">
+                  Task marketplace
                 </Link>
               </li>
               <li>
-                <Link href="/wallet" className="hover:text-white">
-                  Student Escrow Wallet
+                <Link href="/wallet" className="hover:text-[var(--text-primary)]">
+                  Student escrow wallet
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="hover:text-white">
-                  Interactive Login
+                <Link href="/login" className="hover:text-[var(--text-primary)]">
+                  Portal sign in
                 </Link>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom Bar: Copyright & Accreditation */}
-        <div className="mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-secondary)] sm:flex-row">
           <div>
-            © {new Date().getFullYear()} Nootbook · Priyadarshini Bhagwati College of Engineering, Nagpur (AUTONOMOUS). All rights reserved.
+            © {new Date().getFullYear()} Nootbook · Priyadarshini Bhagwati College of Engineering, Nagpur (Autonomous).
           </div>
-          <div className="flex items-center gap-4">
-            <a href="#faqs" className="hover:text-slate-400">
-              Examination Guidelines
+          <div className="flex flex-wrap items-center gap-3">
+            <a href="#faqs" className="hover:text-[var(--text-primary)]">
+              Examination guidelines
             </a>
-            <span>•</span>
-            <a href="#faqs" className="hover:text-slate-400">
-              Bloom&apos;s Taxonomy Standards
+            <span>·</span>
+            <a href="#faqs" className="hover:text-[var(--text-primary)]">
+              Bloom&apos;s taxonomy standards
             </a>
-            <span>•</span>
-            <a href="#contact" className="hover:text-slate-400">
-              Academic Integrity
+            <span>·</span>
+            <a href="#contact" className="hover:text-[var(--text-primary)]">
+              Academic integrity
             </a>
           </div>
         </div>

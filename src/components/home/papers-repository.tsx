@@ -2,14 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  FileText,
-  Download,
-  Filter,
-  Printer,
-  Sparkles,
-  Search,
-} from "lucide-react";
+import { Download, Printer, Search } from "lucide-react";
 import { ExamPaperModalTrigger } from "@/features/library/exam-paper-modal";
 
 interface PaperMeta {
@@ -32,83 +25,83 @@ const OFFICIAL_PAPERS: PaperMeta[] = [
     courseName: "Data Structure",
     term: "Term I",
     maxMarks: 30,
-    duration: "1.30 Hr",
+    duration: "1.30 hr",
     docNumber: "PBCOE/AI/26-27/DS/AI/T-01",
-    bloomLevels: ["BL1 (Remember)", "BL2 (Understand)", "BL3 (Apply)"],
+    bloomLevels: ["BL1", "BL2", "BL3"],
     courseOutcomes: ["CO1", "CO2", "CO3"],
-    keyTopics: "Heap Sort, Binary Search, Infix to Postfix, Linked List insertion",
+    keyTopics: "Heap Sort, Binary Search, Infix to Postfix, Stack & Queue Operations",
   },
   {
     id: "res-pbcoe-eco-term1",
-    courseCode: "BAID303T",
-    courseName: "Operating System",
+    courseCode: "HUM305T",
+    courseName: "Engineering Economics (Theory)",
     term: "Term I",
-    maxMarks: 30,
-    duration: "1.30 Hr",
-    docNumber: "PBCOE/AI/26-27/OS/AI/T-01",
-    bloomLevels: ["BL1 (Remember)", "BL2 (Understand)", "BL3 (Apply)"],
-    courseOutcomes: ["CO1", "CO2", "CO3"],
-    keyTopics: "OS Components, CPU Scheduling (FCFS & SJF), Dining Philosophers, Mutex",
+    maxMarks: 15,
+    duration: "1.00 hr",
+    docNumber: "PBCOE/ME/EC/ETC/AI/IT/CSE/EE/CE/26-27/EE/T-01",
+    bloomLevels: ["BL2"],
+    courseOutcomes: ["CO1", "CO2"],
+    keyTopics: "Micro vs Macroeconomics, Price Elasticity, Law of Demand, Factors of Production",
   },
   {
     id: "res-pbcoe-java-term1",
-    courseCode: "BAID302T",
+    courseCode: "AI302T",
     courseName: "Object Oriented Programming with Java",
     term: "Term I",
     maxMarks: 30,
-    duration: "1.30 Hr",
-    docNumber: "PBCOE/AI/26-27/OOP/AI/T-01",
-    bloomLevels: ["BL1 (Remember)", "BL2 (Understand)", "BL3 (Apply)"],
+    duration: "1.30 hr",
+    docNumber: "PBCOE/AI/26-27/OOPJ/T-01",
+    bloomLevels: ["BL2", "BL3", "BL4"],
     courseOutcomes: ["CO1", "CO2", "CO3"],
-    keyTopics: "JVM Architecture, Method Overloading, Hierarchical Inheritance, Interfaces",
+    keyTopics: "JVM/JRE/JDK, Garbage Collection, Static Members, Constructor Overloading, Inheritance",
   },
   {
     id: "res-pbcoe-evs-term2",
-    courseCode: "BCAD301T",
-    courseName: "Applied Mathematics - III",
-    term: "Term I",
-    maxMarks: 30,
-    duration: "1.30 Hr",
-    docNumber: "PBCOE/AI/26-27/MATH3/AI/T-01",
-    bloomLevels: ["BL2 (Understand)", "BL3 (Apply)", "BL4 (Analyze)"],
-    courseOutcomes: ["CO1", "CO2", "CO3"],
-    keyTopics: "Laplace Transforms, Inverse Laplace, Heaviside Unit Step, Differential Equations",
+    courseCode: "HUT306T",
+    courseName: "Environmental Science",
+    term: "Term II",
+    maxMarks: 15,
+    duration: "1.00 hr",
+    docNumber: "PBCOE/AI/26-27/HSSM/EVS/T-02",
+    bloomLevels: ["BL1", "BL2", "BL3"],
+    courseOutcomes: ["CO2", "CO3"],
+    keyTopics: "Biodiversity Hotspots, In-situ vs Ex-situ Conservation, Air, Noise, Water & Soil Pollution",
   },
   {
     id: "res-pbcoe-eco-term2",
-    courseCode: "BAID303T",
-    courseName: "Operating System",
+    courseCode: "HUM305T",
+    courseName: "Engineering Economics (Theory)",
     term: "Term II",
-    maxMarks: 30,
-    duration: "1.30 Hr",
-    docNumber: "PBCOE/AI/26-27/OS/AI/T-02",
-    bloomLevels: ["BL2 (Understand)", "BL3 (Apply)", "BL4 (Analyze)"],
-    courseOutcomes: ["CO3", "CO4"],
-    keyTopics: "Banker's Algorithm, Page Replacement (FIFO & LRU), Virtual Memory, Thrashing",
+    maxMarks: 15,
+    duration: "1.00 hr",
+    docNumber: "PBCOE/ME/EC/ETC/AI/IT/CSE/EE/CE/26-27/T-02",
+    bloomLevels: ["BL2"],
+    courseOutcomes: ["CO2", "CO3"],
+    keyTopics: "Business Cycle, Monopoly & Oligopoly, Cost Analysis, Inflation, Direct & Indirect Taxes",
   },
   {
     id: "res-pbcoe-ds-term2",
-    courseCode: "BAID304T",
+    courseCode: "AI301T",
     courseName: "Data Structure",
     term: "Term II",
     maxMarks: 30,
-    duration: "1.30 Hr",
-    docNumber: "PBCOE/AI/26-27/DS/AI/T-02",
-    bloomLevels: ["BL2 (Understand)", "BL3 (Apply)", "BL5 (Evaluate)"],
-    courseOutcomes: ["CO3", "CO4"],
-    keyTopics: "Binary Search Tree Traversals, AVL Trees, Dijkstra's Shortest Path, Hashing",
+    duration: "1.30 hr",
+    docNumber: "PBCOE/AI/26-27/PCC-DS/T-02",
+    bloomLevels: ["BL1", "BL2", "BL3"],
+    courseOutcomes: ["CO3", "CO4", "CO5"],
+    keyTopics: "Linked Lists, Binary Search Trees, AVL Tree Rotations, Kruskal's MST, DFS & BFS",
   },
   {
     id: "res-pbcoe-java-term2",
-    courseCode: "BAID302T",
+    courseCode: "AI302T",
     courseName: "Object Oriented Programming with Java",
     term: "Term II",
     maxMarks: 30,
-    duration: "1.30 Hr",
-    docNumber: "PBCOE/AI/26-27/OOP/AI/T-02",
-    bloomLevels: ["BL2 (Understand)", "BL3 (Apply)", "BL4 (Analyze)"],
-    courseOutcomes: ["CO3", "CO4"],
-    keyTopics: "Multithreading Lifecycle, Exception Handling, File I/O Streams, Java Generics",
+    duration: "1.30 hr",
+    docNumber: "PBCOE/AI/26-27/OOPJ/T-02",
+    bloomLevels: ["BL2", "BL4", "BL5"],
+    courseOutcomes: ["CO3", "CO4", "CO5"],
+    keyTopics: "User-defined Packages, Access Protection, Interfaces, Exception Handling, Thread Lifecycle",
   },
 ];
 
@@ -117,8 +110,7 @@ export function PapersRepository() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredPapers = OFFICIAL_PAPERS.filter((paper) => {
-    const matchesTerm =
-      selectedTerm === "All" || paper.term === selectedTerm;
+    const matchesTerm = selectedTerm === "All" || paper.term === selectedTerm;
     const matchesSearch =
       paper.courseName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       paper.courseCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -127,160 +119,187 @@ export function PapersRepository() {
   });
 
   return (
-    <section id="papers" className="py-16 md:py-24 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
-          <div className="space-y-2 max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950 px-3 py-1 text-xs font-bold text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Official Semester 3 Question Papers</span>
-            </div>
-            <h2 className="font-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Exam Papers Repository (Term I &amp; II)
+    <section
+      id="papers"
+      className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-[var(--section-py-normal)]"
+    >
+      <div className="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-3xl space-y-2">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+              Exam papers repository (Term I &amp; II)
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Full autonomous exam papers for Priyadarshini Bhagwati College of Engineering. Each paper includes complete questions, subquestions, Bloom&apos;s Taxonomy levels, Course Outcomes, and maximum marks.
+            <p className="max-w-[65ch] text-sm text-[var(--text-secondary)] leading-relaxed [text-wrap:pretty]">
+              Official Semester 3 autonomous question papers. Open any sheet to inspect subquestions, filter by cognitive depth, or print a clean copy.
             </p>
           </div>
 
-          {/* Download Consolidated PDF Button */}
-          <div className="flex items-center gap-3">
-            <a
-              href="/papers/PBCOE-Semester-3-Consolidated-Exam-Papers.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs shadow-blue-600/30 hover:shadow-md transition-all"
-            >
-              <Download className="h-4 w-4" />
-              <span>Consolidated PDF (42 KB)</span>
-            </a>
-          </div>
+          <a
+            href="/papers/PBCOE-Semester-3-Consolidated-Exam-Papers.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary inline-flex items-center gap-2 rounded-[var(--radius-inner)] px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)] shrink-0"
+          >
+            <Download className="h-4 w-4" />
+            <span>Consolidated PDF (42 KB)</span>
+          </a>
         </div>
 
-        {/* Filter Controls: Term Tabs + Instant Search */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
-          {/* Term Filter Tabs */}
-          <div className="flex items-center gap-1.5 w-full sm:w-auto">
-            <span className="text-xs font-semibold text-slate-500 mr-2 hidden sm:inline-flex items-center gap-1">
-              <Filter className="h-3.5 w-3.5" />
-              Filter:
-            </span>
-            {(["All", "Term I", "Term II"] as const).map((term) => (
-              <button
-                key={term}
-                onClick={() => setSelectedTerm(term)}
-                className={`flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  selectedTerm === term
-                    ? "bg-blue-600 text-white shadow-xs"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-700/60"
-                }`}
-              >
-                {term} {term === "All" ? `(7)` : term === "Term I" ? `(4)` : `(3)`}
-              </button>
-            ))}
-          </div>
-
-          {/* Quick Search Input */}
-          <div className="relative w-full sm:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Filter by subject or code..."
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
-          </div>
-        </div>
-
-        {/* Papers Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredPapers.map((paper) => {
-            return (
-              <div
-                key={paper.id}
-                className="flex flex-col justify-between rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 shadow-xs hover:border-blue-400 hover:shadow-md transition-all group"
-              >
-                <div>
-                  {/* Top Metadata */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                        paper.term === "Term I"
-                          ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
-                          : "bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800"
-                      }`}
-                    >
-                      {paper.term}
-                    </span>
-                    <span className="font-mono text-xs font-bold text-slate-400">
-                      {paper.courseCode}
-                    </span>
-                  </div>
-
-                  {/* Course Title */}
-                  <h3 className="font-heading text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors">
-                    {paper.courseName}
-                  </h3>
-
-                  <div className="mt-1 flex items-center gap-3 text-xs text-slate-500">
-                    <span className="font-semibold text-blue-600">{paper.maxMarks} Marks</span>
-                    <span>•</span>
-                    <span>{paper.duration}</span>
-                    <span>•</span>
-                    <span className="font-mono text-[10px] text-slate-400">Sem 3</span>
-                  </div>
-
-                  {/* Key Topics Covered */}
-                  <p className="mt-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    <strong className="text-slate-700 dark:text-slate-200">Topics:</strong>{" "}
-                    {paper.keyTopics}
-                  </p>
-
-                  {/* Bloom's Level & CO Tags */}
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {paper.bloomLevels.map((bl, i) => (
-                      <span
-                        key={i}
-                        className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300"
-                      >
-                        {bl}
-                      </span>
-                    ))}
-                    {paper.courseOutcomes.map((co, i) => (
-                      <span
-                        key={i}
-                        className="rounded-md bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
-                      >
-                        {co}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Card Action Buttons */}
-                <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                  <div className="flex-1">
-                    <ExamPaperModalTrigger
-                      paperId={paper.id}
-                      buttonLabel="Open Sheet"
-                    />
-                  </div>
-
-                  <Link
-                    href={`/library/paper/${paper.id}`}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                    title="Open Dedicated Printable Page"
+        {/* Open-Canvas Filter Bar + Bloom's Taxonomy Key */}
+        <div className="mb-6 space-y-4 border-y border-[var(--border-hairline)] py-4">
+          <div className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-2">
+              {(["All", "Term I", "Term II"] as const).map((term) => {
+                const count =
+                  term === "All"
+                    ? OFFICIAL_PAPERS.length
+                    : OFFICIAL_PAPERS.filter((p) => p.term === term).length;
+                const active = selectedTerm === term;
+                return (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => setSelectedTerm(term)}
+                    className={`rounded-[var(--radius-inner)] px-3.5 py-1.5 text-sm font-medium tabular-nums transition-colors cursor-pointer ${
+                      active
+                        ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
+                        : "border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
                   >
-                    <Printer className="h-3 w-3 text-slate-500" />
-                    <span>Print</span>
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
+                    {term} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Filter by subject, code, or topic..."
+                aria-label="Filter exam papers by subject or code"
+                className="w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] py-2 pl-9 pr-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)]"
+              />
+            </div>
+          </div>
+
+          {/* Bloom's Taxonomy Key */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-secondary)]">
+            <span className="font-semibold text-[var(--text-primary)]">Taxonomy key:</span>
+            <span>BL1 Remember</span>
+            <span>·</span>
+            <span>BL2 Understand</span>
+            <span>·</span>
+            <span>BL3 Apply</span>
+            <span>·</span>
+            <span>BL4 Analyze</span>
+            <span>·</span>
+            <span>BL5 Evaluate</span>
+            <span>·</span>
+            <span>CO Course Outcomes</span>
+          </div>
         </div>
+
+        {filteredPapers.length === 0 ? (
+          <div className="atelier-card p-10 text-center space-y-3">
+            <p className="text-sm font-medium text-[var(--text-primary)]">
+              No exam papers match &ldquo;{searchTerm}&rdquo;.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedTerm("All");
+                setSearchTerm("");
+              }}
+              className="btn-primary rounded-[var(--radius-inner)] px-4 py-2 text-sm font-semibold cursor-pointer hover:bg-[var(--accent-hover)]"
+            >
+              Reset filters
+            </button>
+          </div>
+        ) : (
+          <div className="atelier-card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm" aria-label="Official Semester 3 exam papers">
+                <thead>
+                  <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-xs font-semibold text-[var(--text-secondary)]">
+                    <th scope="col" className="px-6 py-3.5 whitespace-nowrap">
+                      Course &amp; topics
+                    </th>
+                    <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                      Term
+                    </th>
+                    <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                      Marks &amp; time
+                    </th>
+                    <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                      Bloom&apos;s &amp; CO
+                    </th>
+                    <th scope="col" className="px-6 py-3.5 text-right whitespace-nowrap">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {filteredPapers.map((paper) => (
+                    <tr
+                      key={paper.id}
+                      className="transition-colors hover:bg-[var(--bg-surface-active)]"
+                    >
+                      <td className="px-6 py-4 max-w-md">
+                        <div className="flex items-baseline gap-2.5">
+                          <span className="font-mono text-xs font-semibold text-[var(--text-secondary)] shrink-0">
+                            {paper.courseCode}
+                          </span>
+                          <span className="font-semibold text-[var(--text-primary)]">
+                            {paper.courseName}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-[var(--text-secondary)] leading-relaxed">
+                          {paper.keyTopics}
+                        </p>
+                      </td>
+
+                      <td className="px-4 py-4 font-medium text-[var(--text-primary)] whitespace-nowrap">
+                        {paper.term}
+                      </td>
+
+                      <td className="px-4 py-4 tabular-nums text-[var(--text-secondary)] whitespace-nowrap">
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          {paper.maxMarks} marks
+                        </span>
+                        <span className="block text-xs">{paper.duration}</span>
+                      </td>
+
+                      <td className="px-4 py-4 font-mono text-xs text-[var(--text-secondary)] whitespace-nowrap">
+                        <div>{paper.bloomLevels.join(" · ")}</div>
+                        <div className="mt-0.5 text-[var(--text-primary)]">
+                          {paper.courseOutcomes.join(", ")}
+                        </div>
+                      </td>
+
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <ExamPaperModalTrigger paperId={paper.id} buttonLabel="Open sheet" />
+
+                          <Link
+                            href={`/library/paper/${paper.id}`}
+                            className="inline-flex items-center gap-1.5 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-active)]"
+                            title="Open dedicated printable page"
+                          >
+                            <Printer className="h-4 w-4 text-[var(--text-secondary)]" />
+                            <span>Print</span>
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

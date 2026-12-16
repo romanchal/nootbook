@@ -8,7 +8,6 @@ import { ResourceDownloadButton } from "@/features/library/download-button";
 import { BookmarkButton } from "@/features/library/bookmark-button";
 import { ReportResourceButton } from "@/features/library/report-button";
 import { ExamPaperModalTrigger } from "@/features/library/exam-paper-modal";
-import { buttonVariants } from "@/components/ui/button";
 import { AppNavbar } from "@/components/layout/app-navbar";
 import type { ResourceType } from "@/generated/prisma/client";
 
@@ -28,7 +27,8 @@ export default async function SubjectPage({ params, searchParams }: SubjectPageP
     notFound();
   }
 
-  const selectedType = type && type in RESOURCE_TYPE_META ? (type as ResourceType) : undefined;
+  const selectedType =
+    type && type in RESOURCE_TYPE_META ? (type as ResourceType) : undefined;
   const [result, bookmarkedIds] = await Promise.all([
     getSubjectResources(user.collegeId, subjectId, selectedType),
     getUserBookmarkedResourceIds(user.collegeId, user.id),
@@ -39,22 +39,23 @@ export default async function SubjectPage({ params, searchParams }: SubjectPageP
   }
 
   const bookmarkedSet = new Set(bookmarkedIds);
-
   const { subject, resources } = result;
   const department = subject.department;
   const classRecord = subject.class;
 
   const filterTabs: Array<{ type: ResourceType | "ALL"; label: string }> = [
-    { type: "ALL", label: "All Resources" },
-    { type: "OLD_PAPER", label: "Exam Papers" },
-    { type: "NOTES", label: "Lecture Notes" },
-    { type: "LAB_MANUAL", label: "Lab Manuals" },
+    { type: "ALL", label: "All resources" },
+    { type: "OLD_PAPER", label: "Exam papers" },
+    { type: "PAPER", label: "Term papers" },
+    { type: "PYQ", label: "Semester PYQs" },
+    { type: "NOTES", label: "Lecture notes" },
+    { type: "LAB_MANUAL", label: "Lab manuals" },
     { type: "PRACTICAL_FILE", label: "Practicals" },
     { type: "ASSIGNMENT", label: "Assignments" },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-background ambient-mesh pb-20 md:pb-12">
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-20 lg:pb-12">
       <AppNavbar
         user={{
           id: user.id,
@@ -66,69 +67,52 @@ export default async function SubjectPage({ params, searchParams }: SubjectPageP
         }}
       />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 sm:px-6 py-6 sm:py-8">
-        {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
-          <Link href="/dashboard" className="hover:text-blue-700 transition-colors">
+      <main className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-8 px-4 py-8 sm:px-6">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[var(--text-secondary)] flex-wrap">
+          <Link href="/dashboard" className="hover:text-[var(--text-primary)]">
             Dashboard
           </Link>
-          <span>/</span>
-          <Link href="/library" className="hover:text-blue-700 transition-colors">
+          <span className="text-[var(--text-muted)]">/</span>
+          <Link href="/library" className="hover:text-[var(--text-primary)]">
             Library
           </Link>
-          <span>/</span>
-          <Link href={`/library/${department.code.toLowerCase()}`} className="hover:text-blue-700 transition-colors">
+          <span className="text-[var(--text-muted)]">/</span>
+          <Link
+            href={`/library/${department.code.toLowerCase()}`}
+            className="hover:text-[var(--text-primary)]"
+          >
             {department.code}
           </Link>
-          <span>/</span>
+          <span className="text-[var(--text-muted)]">/</span>
           <Link
             href={`/library/${department.code.toLowerCase()}/sem/${classRecord.semester}`}
-            className="hover:text-blue-700 transition-colors"
+            className="hover:text-[var(--text-primary)]"
           >
             Sem {classRecord.semester}
           </Link>
-          <span>/</span>
-          <span className="font-semibold text-foreground">{subject.name}</span>
+          <span className="text-[var(--text-muted)]">/</span>
+          <span className="font-semibold text-[var(--text-primary)]">{subject.name}</span>
         </nav>
 
-        {/* Subject Header Banner */}
-        <div className="relative overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-br from-card via-card to-blue-500/5 p-6 sm:p-8 shadow-sm">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                {subject.code && (
-                  <span className="rounded-lg bg-blue-700 text-white px-2.5 py-0.5 font-mono text-xs font-bold shadow-2xs">
-                    {subject.code}
-                  </span>
-                )}
-                <span className="text-xs font-semibold text-blue-700 dark:text-blue-300">
-                  Semester {classRecord.semester} · {department.name}
-                </span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                {subject.name}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground max-w-xl leading-relaxed">
-                Priyadarshini Bhagwati College of Engineering repository: Term I & Term II question papers, syllabus, and study notes.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 pt-2 sm:pt-0">
-              <Link
-                href={`/library/upload?subjectId=${subject.id}&deptCode=${deptCode}`}
-                className={buttonVariants({
-                  size: "sm",
-                  className: "gap-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs shadow-xs",
-                })}
-              >
-                <span>+ Upload</span>
-              </Link>
-            </div>
+        <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[var(--border-hairline)] pb-6">
+          <div className="space-y-1.5">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+              {subject.name}
+            </h1>
+            <p className="max-w-[65ch] text-sm text-[var(--text-secondary)] [text-wrap:pretty]">
+              {subject.code ? `${subject.code} · ` : ""}Semester {classRecord.semester} · {department.name}. Term question papers, syllabus, and verified study notes.
+            </p>
           </div>
-        </div>
 
-        {/* Filter Tabs / Pills */}
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none text-xs">
+          <Link
+            href={`/library/upload?subjectId=${subject.id}&deptCode=${deptCode}`}
+            className="btn-primary inline-flex items-center justify-center rounded-[var(--radius-inner)] px-4 py-2 text-sm font-semibold hover:bg-[var(--accent-hover)] shrink-0"
+          >
+            Upload resource
+          </Link>
+        </section>
+
+        <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar text-sm">
           {filterTabs.map((tab) => {
             const isActive = tab.type === "ALL" ? !selectedType : selectedType === tab.type;
             const href =
@@ -140,10 +124,10 @@ export default async function SubjectPage({ params, searchParams }: SubjectPageP
               <Link
                 key={tab.type}
                 href={href}
-                className={`inline-flex shrink-0 items-center rounded-xl px-3.5 py-1.5 font-semibold transition-all ${
+                className={`inline-flex shrink-0 items-center rounded-[var(--radius-inner)] px-3.5 py-1.5 font-medium transition-colors ${
                   isActive
-                    ? "bg-blue-700 text-white shadow-xs"
-                    : "bg-card border border-border/70 text-muted-foreground hover:bg-slate-100 hover:text-foreground"
+                    ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
+                    : "border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {tab.label}
@@ -152,107 +136,72 @@ export default async function SubjectPage({ params, searchParams }: SubjectPageP
           })}
         </div>
 
-        {/* Resources Cards Grid */}
         <section className="space-y-4">
           {resources.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border p-12 text-center bg-card/50">
-              <div className="rounded-2xl bg-blue-50 dark:bg-blue-950 p-4 text-blue-700 dark:text-blue-300">
-                <svg className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-                </svg>
-              </div>
-              <h3 className="mt-4 text-base font-bold text-foreground">
-                No {selectedType ? RESOURCE_TYPE_META[selectedType]?.label : "materials"} found yet
-              </h3>
-              <p className="mt-1 text-xs text-muted-foreground max-w-sm">
-                Upload old exam papers or notes for this subject. Uploads are moderated by the College Admin.
+            <div className="atelier-card p-12 text-center space-y-2">
+              <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+                No {selectedType ? RESOURCE_TYPE_META[selectedType]?.label.toLowerCase() : "materials"} found
+              </h2>
+              <p className="mx-auto max-w-md text-sm text-[var(--text-secondary)]">
+                Upload previous year exam papers or notes for this subject. All submissions are moderated before publication.
               </p>
             </div>
           ) : (
             resources.map((res) => {
               const meta = RESOURCE_TYPE_META[res.type];
-              const isPdf = res.fileName.endsWith(".pdf") || res.mimeType === "application/pdf";
-              const paperUrl = res.fileKey.startsWith("papers/") ? `/${res.fileKey}` : "/papers/PBCOE-Semester-3-Consolidated-Exam-Papers.pdf";
+              const isPdf =
+                res.fileName.endsWith(".pdf") || res.mimeType === "application/pdf";
+              const paperUrl = res.fileKey.startsWith("papers/")
+                ? `/${res.fileKey}`
+                : "/papers/PBCOE-Semester-3-Consolidated-Exam-Papers.pdf";
 
               return (
-                <article
-                  key={res.id}
-                  className="group relative flex flex-col gap-3.5 rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-blue-500/40 hover:shadow-sm"
-                >
-                  {/* Meta Badges Row */}
+                <article key={res.id} className="atelier-card flex flex-col gap-4 p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex items-center rounded-lg bg-blue-50 dark:bg-blue-950 px-2.5 py-0.5 text-xs font-bold text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
+                      <span className="rounded-[var(--radius-badge)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] px-2.5 py-0.5 font-medium text-[var(--text-primary)]">
                         {meta.label}
                       </span>
-
-                      {res.examType && (
-                        <span className="rounded-lg bg-indigo-50 dark:bg-indigo-950 px-2.5 py-0.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                          {res.examType}
-                        </span>
-                      )}
-
+                      {res.examType && <span>{res.examType}</span>}
                       {res.academicYear && (
-                        <span className="rounded-lg bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                          {res.academicYear}
-                        </span>
+                        <span className="tabular-nums">{res.academicYear}</span>
                       )}
-
                       {res.verifiedBadge && (
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                          <svg className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                          </svg>
-                          PBCOE Verified
+                        <span className="font-medium text-[var(--status-success)]">
+                          Verified
                         </span>
                       )}
                     </div>
 
-                    <span className="text-xs text-muted-foreground font-mono">
+                    <span className="text-xs font-medium tabular-nums text-[var(--text-secondary)]">
                       {formatFileSize(res.fileSize)}
                     </span>
                   </div>
 
-                  {/* Title & Description */}
                   <div className="space-y-1">
-                    <h3 className="text-base sm:text-lg font-bold tracking-tight text-foreground group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors">
+                    <h3 className="text-lg font-semibold text-[var(--text-primary)]">
                       {res.title}
                     </h3>
                     {res.description && (
-                      <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                         {res.description}
                       </p>
                     )}
                   </div>
 
-                  {/* Tags */}
-                  {res.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 pt-1">
-                      {res.tags.map((tag) => (
-                        <span
-                          key={tag.id}
-                          className="rounded-md bg-muted/80 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-                        >
-                          #{tag.name}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Action Row: Calculated Button Slots */}
-                  <div className="mt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-border/60 pt-3.5">
-                    <div className="text-xs text-muted-foreground">
-                      Uploader: <span className="font-semibold text-foreground">{res.uploader.name}</span>
-                    </div>
+                  <div className="flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <span className="text-sm text-[var(--text-secondary)]">
+                      Uploader: <span className="font-medium text-[var(--text-primary)]">{res.uploader.name}</span>
+                    </span>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <ExamPaperModalTrigger paperId={res.id} buttonLabel="📄 View Exam Paper" />
+                      <ExamPaperModalTrigger paperId={res.id} buttonLabel="Inspect paper" />
 
                       <Link
                         href={`/library/paper/${res.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-card px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors shadow-2xs"
+                        className="inline-flex items-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-active)]"
                       >
-                        <span>🖨️ Print Sheet</span>
+                        Print sheet
                       </Link>
 
                       {isPdf && (
@@ -260,12 +209,9 @@ export default async function SubjectPage({ params, searchParams }: SubjectPageP
                           href={paperUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition-colors shadow-2xs"
+                          className="inline-flex items-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-active)]"
                         >
-                          <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                          </svg>
-                          <span>Original PDF</span>
+                          Original PDF
                         </a>
                       )}
 

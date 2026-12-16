@@ -1,165 +1,160 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Shield, Sparkles, ArrowRight } from "lucide-react";
+import { Check, ArrowRight } from "lucide-react";
 
 interface PricingTier {
   name: string;
-  badge: string;
+  subtitle: string;
   price: string;
   period: string;
   description: string;
-  isPopular: boolean;
+  isPrimary: boolean;
   features: string[];
   ctaText: string;
   ctaLink: string;
+  secondaryText?: string;
+  secondaryLink?: string;
 }
 
 const TIERS: PricingTier[] = [
   {
-    name: "Student Library",
-    badge: "Free Forever",
+    name: "Student library",
+    subtitle: "Free forever",
     price: "₹0",
     period: "always free for students",
     description:
       "Full academic access for all students of Priyadarshini Bhagwati College of Engineering, Nagpur.",
-    isPopular: true,
+    isPrimary: true,
     features: [
-      "Access to all 8 PBCOE Engineering branches",
-      "7 Official Semester 3 Term I & II Exam Papers",
-      "Full Bloom's Taxonomy (BL1-BL5) question mapping",
-      "Course Outcomes (CO1-CO4) syllabus alignment",
-      "High-speed printable exam sheet viewer",
-      "Consolidated PDF paper downloads",
+      "Access to all 8 PBCOE engineering branches",
+      "7 official Semester 3 Term I & II exam papers",
+      "Bloom's Taxonomy (BL1–BL5) and Course Outcomes",
+      "Printable exam sheet viewer and PDF downloads",
     ],
-    ctaText: "Browse Academic Library",
+    ctaText: "Browse academic library",
     ctaLink: "/library",
   },
   {
-    name: "Student Earner",
-    badge: "0% Platform Cut",
+    name: "Student earner",
+    subtitle: "Zero onboarding fee",
     price: "₹0",
-    period: "no registration fees",
+    period: "verified campus peers",
     description:
-      "Earn money by assisting peers with lab record formatting, seminar PPTs, and study notes.",
-    isPopular: false,
+      "Earn by assisting classmates with lab record formatting, seminar slides, and study notes.",
+    isPrimary: false,
     features: [
-      "Browse and claim campus task requests",
+      "Browse and bid on campus task requests",
       "Double-entry escrow protection for payouts",
-      "Zero hidden platform deduction on earnings",
-      "Campus earner reputation badge",
-      "Instant payout requests via UPI/Bank transfer",
-      "Admin-backed dispute protection",
+      "Payout requests via UPI or bank transfer",
+      "Admin-backed dispute resolution",
     ],
-    ctaText: "Start Earning as Student",
+    ctaText: "Open earner workspace",
     ctaLink: "/earner",
   },
   {
-    name: "College Department Admin",
-    badge: "Autonomous Faculty",
+    name: "Campus governance",
+    subtitle: "Role-isolated consoles",
     price: "Institutional",
-    period: "campus authorized access",
+    period: "faculty and platform admins",
     description:
-      "Curate syllabus, upload upcoming term exam papers, and moderate branch library materials.",
-    isPopular: false,
+      "Separate consoles for branch moderation, verified exam paper publishing, and ledger audits.",
+    isPrimary: false,
     features: [
-      "Department status control (Active vs Coming Soon)",
-      "Upload and verify Term I & II question papers",
-      "Manage subject codes & Bloom's criteria",
-      "Approve student notes submissions",
-      "Role-based Class & College Admin permissions",
-      "Direct synchronization with Autonomous Board",
+      "Branch activation control across all 8 departments",
+      "Verify and approve student submissions and term papers",
+      "Role assignment (CLASS_ADMIN, COLLEGE_ADMIN, SUPER_ADMIN)",
+      "Double-entry ledger integrity and audit logs",
     ],
-    ctaText: "College Admin Console",
+    ctaText: "College admin console",
     ctaLink: "/admin/college",
+    secondaryText: "Super admin console",
+    secondaryLink: "/admin/super",
   },
 ];
 
 export function PricingTable() {
   return (
-    <section id="pricing" className="py-16 md:py-24 bg-slate-50/50 dark:bg-slate-950/50 border-b border-slate-100 dark:border-slate-800">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950 px-3 py-1 text-xs font-bold text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-            <Shield className="h-3.5 w-3.5" />
-            <span>Fair &amp; Open Access</span>
-          </div>
-          <h2 className="font-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Access Tiers &amp; Pricing
+    <section
+      id="pricing"
+      className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-[var(--section-py-normal)]"
+    >
+      <div className="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-12 max-w-2xl space-y-2 text-center">
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+            Access tiers and governance
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Nootbook is built primarily for student empowerment. Official academic archives are 100% free, while marketplace bounties operate on secure double-entry escrow.
+          <p className="mx-auto max-w-[65ch] text-sm text-[var(--text-secondary)] leading-relaxed [text-wrap:pretty]">
+            Academic archives remain permanently free for every student, backed by role-isolated campus governance consoles.
           </p>
         </div>
 
-        {/* Pricing Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {TIERS.map((tier) => (
-            <div
+            <article
               key={tier.name}
-              className={`relative flex flex-col justify-between rounded-3xl p-8 transition-all ${
-                tier.isPopular
-                  ? "bg-white dark:bg-slate-900 border-2 border-blue-600 shadow-xl shadow-blue-500/10 scale-[1.02]"
-                  : "bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-xs"
-              }`}
+              className="atelier-card flex min-w-0 flex-col justify-between p-6 sm:p-8"
             >
-              {tier.isPopular && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-blue-700 to-blue-500 px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md">
-                  Most Popular for Students
-                </div>
-              )}
-
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-heading text-lg font-bold text-slate-900 dark:text-white">
+                <div className="flex items-baseline justify-between gap-2 border-b border-[var(--border-subtle)] pb-4">
+                  <h3 className="text-lg font-semibold text-[var(--text-primary)]">
                     {tier.name}
                   </h3>
-                  <span className="rounded-md bg-blue-50 dark:bg-blue-950 px-2.5 py-0.5 text-[10px] font-bold text-blue-700 dark:text-blue-300">
-                    {tier.badge}
+                  <span className="text-xs text-[var(--text-secondary)] shrink-0">
+                    {tier.subtitle}
                   </span>
                 </div>
 
-                <div className="mb-4">
-                  <span className="font-heading text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">
+                <div className="py-5">
+                  <div className="font-display text-3xl xl:text-4xl font-semibold tabular-nums text-[var(--text-primary)]">
                     {tier.price}
-                  </span>
-                  <span className="text-xs text-slate-500 block mt-1">
+                  </div>
+                  <div className="mt-1 text-xs text-[var(--text-secondary)]">
                     {tier.period}
-                  </span>
+                  </div>
                 </div>
 
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                <p className="mb-6 text-sm text-[var(--text-secondary)] leading-relaxed">
                   {tier.description}
                 </p>
 
-                <div className="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-6">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Included Features:
-                  </div>
+                <ul className="space-y-2.5 border-t border-[var(--border-subtle)] pt-5">
                   {tier.features.map((feature, i) => (
-                    <div key={i} className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300">
-                      <Check className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
+                    <li
+                      key={i}
+                      className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]"
+                    >
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-primary)]" />
                       <span>{feature}</span>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
+              <div className="mt-8 space-y-2.5 border-t border-[var(--border-subtle)] pt-5">
                 <Link
                   href={tier.ctaLink}
-                  className={`flex items-center justify-center gap-2 w-full rounded-xl py-3 text-xs font-bold transition-all ${
-                    tier.isPopular
-                      ? "bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/30"
-                      : "border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
+                  className={`flex w-full items-center justify-center gap-2 rounded-[var(--radius-inner)] py-2.5 text-sm font-semibold transition-colors ${
+                    tier.isPrimary
+                      ? "btn-primary hover:bg-[var(--accent-hover)]"
+                      : "border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-active)]"
                   }`}
                 >
                   <span>{tier.ctaText}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
+
+                {tier.secondaryLink && tier.secondaryText && (
+                  <Link
+                    href={tier.secondaryLink}
+                    className="flex w-full items-center justify-center gap-1.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                  >
+                    <span>{tier.secondaryText}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>

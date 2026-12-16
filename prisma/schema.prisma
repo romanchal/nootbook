@@ -37,6 +37,8 @@ enum UserStatus {
 }
 
 enum ResourceType {
+  PAPER
+  PYQ
   OLD_PAPER
   ASSIGNMENT
   PRACTICAL_FILE
@@ -44,6 +46,11 @@ enum ResourceType {
   SLIDES
   LAB_MANUAL
   SYLLABUS
+}
+
+enum StageType {
+  TERM
+  SEMESTER_EXAM
 }
 
 enum ResourceStatus {
@@ -136,14 +143,20 @@ model College {
   slug        String   @unique
   city        String   @default("Nagpur")
   emailDomain String? // used to recognise college email addresses at signup
+  totalYears  Int      @default(4) @map("total_years")
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   departments       Department[]
   classes           Class[]
+  years             Year[]
+  semesters         Semester[]
+  stages            Stage[]
   subjects          Subject[]
+  subjectOfferings  SubjectOffering[]
   users             User[]
+  userColleges      UserCollege[]
   roles             Role[]
   resources         Resource[]
   tasks             Task[]
@@ -158,6 +171,9 @@ model College {
   auditLogs         AuditLog[]
   commissionConfigs CommissionConfig[]
   bookmarks         Bookmark[]
+  campusMessages    CampusMessage[]
+  campusCourses     CampusCourse[]
+  campusUpdates     CampusUpdate[]
 
   @@map("colleges")
 }
@@ -173,6 +189,7 @@ model Department {
   updatedAt DateTime @updatedAt
 
   classes   Class[]
+  years     Year[]
   subjects  Subject[]
   users     User[]
   roles     Role[]
@@ -222,6 +239,7 @@ model Subject {
 
   resources Resource[]
   tasks     Task[]
+  offerings SubjectOffering[]
 
   @@unique([departmentId, classId, name])
   @@map("subjects")
@@ -270,6 +288,8 @@ model User {
   commissionChanges CommissionConfig[] @relation("CommissionUpdater")
   bookmarks         Bookmark[]
   escrowHolds       EscrowHold[]
+  userColleges      UserCollege[]
+  campusMessages    CampusMessage[]
 
   @@map("users")
 }
@@ -304,11 +324,16 @@ model Resource {
   classId         String
   class           Class          @relation(fields: [classId], references: [id], onDelete: Restrict)
   subjectId       String
-  subject         Subject        @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  subject         Subject          @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  stageId         String?          @map("stage_id")
+  stage           Stage?           @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  offeringId      String?          @map("offering_id")
+  offering        SubjectOffering? @relation(fields: [offeringId], references: [id], onDelete: SetNull)
   type            ResourceType
   title           String
   description     String?
   fileKey         String // object-storage key (Supabase Storage)
+  fileUrl         String?          @map("file_url")
   fileName        String
   mimeType        String
   fileSize        Int
@@ -593,4 +618,133 @@ model CommissionConfig {
 
   @@unique([collegeId])
   @@map("commission_configs")
+}
+
+// ===== Hermes Academic Hierarchy & College-Scoped Campus Models =====
+
+model Year {
+  id           String     @id @default(cuid())
+  collegeId    String     @map("college_id")
+  college      College    @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  departmentId String     @map("department_id")
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  number       Int
+  archivedAt   DateTime?  @map("archived_at")
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  semesters Semester[]
+
+  @@unique([departmentId, number])
+  @@index([collegeId, departmentId])
+  @@map("years")
+}
+
+model Semester {
+  id        String   @id @default(cuid())
+  collegeId String   @map("college_id")
+  college   College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  yearId    String   @map("year_id")
+  year      Year     @relation(fields: [yearId], references: [id], onDelete: Cascade)
+  number    Int // 1 or 2
+  createdAt DateTime @default(now()) @map("created_at")
+
+  stages Stage[]
+
+  @@unique([yearId, number])
+  @@index([collegeId, yearId])
+  @@map("semesters")
+}
+
+model Stage {
+  id         String    @id @default(cuid())
+  collegeId  String    @map("college_id")
+  college    College   @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  semesterId String    @map("semester_id")
+  semester   Semester  @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  sequence   Int // 1, 2, or 3
+  type       StageType
+  label      String
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  subjectOfferings SubjectOffering[]
+  resources        Resource[]
+
+  @@unique([semesterId, sequence])
+  @@index([collegeId, semesterId])
+  @@map("stages")
+}
+
+model SubjectOffering {
+  id        String   @id @default(cuid())
+  collegeId String   @map("college_id")
+  college   College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  stageId   String   @map("stage_id")
+  stage     Stage    @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  subjectId String   @map("subject_id")
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  resources Resource[]
+
+  @@unique([stageId, subjectId])
+  @@index([collegeId, stageId])
+  @@map("subject_offerings")
+}
+
+model UserCollege {
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collegeId String   @map("college_id")
+  college   College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  role      String   @default("student")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([userId, collegeId])
+  @@index([collegeId])
+  @@map("user_colleges")
+}
+
+model CampusMessage {
+  id         String   @id @default(cuid())
+  collegeId  String   @map("college_id")
+  college    College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  authorName String   @map("author_name")
+  channel    String   @default("general")
+  body       String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([collegeId, createdAt])
+  @@map("campus_messages")
+}
+
+model CampusCourse {
+  id             String   @id @default(cuid())
+  collegeId      String   @map("college_id")
+  college        College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  title          String
+  code           String
+  instructor     String
+  semester       Int
+  departmentCode String   @map("department_code")
+  summary        String
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([collegeId, departmentCode])
+  @@map("campus_courses")
+}
+
+model CampusUpdate {
+  id          String   @id @default(cuid())
+  collegeId   String   @map("college_id")
+  college     College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  title       String
+  category    String   @default("NOTICE")
+  body        String
+  authorName  String   @map("author_name")
+  publishedAt DateTime @default(now()) @map("published_at")
+
+  @@index([collegeId, publishedAt])
+  @@map("campus_updates")
 }

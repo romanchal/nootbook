@@ -38,7 +38,7 @@ export function ReportResourceButton({ resourceId }: { resourceId: string }) {
         onClick={() => setOpen(true)}
         variant="ghost"
         size="sm"
-        className="text-xs text-muted-foreground hover:text-destructive"
+        className="text-xs text-[var(--text-secondary)] hover:text-[var(--status-danger)] cursor-pointer"
       >
         Report
       </Button>
@@ -46,21 +46,23 @@ export function ReportResourceButton({ resourceId }: { resourceId: string }) {
   }
 
   return (
-    <div className="mt-3 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-left">
+    <div className="mt-3 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] p-3 text-left">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-destructive">Report this resource</span>
+        <span className="text-xs font-semibold text-[var(--status-danger)]">
+          Report this resource
+        </span>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="text-xs text-muted-foreground hover:text-foreground"
+          className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
         >
           Cancel
         </button>
       </div>
 
       {status === "success" ? (
-        <p className="mt-2 text-xs text-emerald-600 font-medium">
-          ✓ Report submitted. A Class Admin will review it shortly.
+        <p className="mt-2 text-xs font-medium text-[var(--status-success)]">
+          Report submitted. A class admin will review it shortly.
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="mt-2 space-y-2">
@@ -69,19 +71,19 @@ export function ReportResourceButton({ resourceId }: { resourceId: string }) {
             onChange={(e) => setReason(e.target.value)}
             placeholder="Reason (e.g., incorrect syllabus, illegible, copyright)..."
             required
-            className="text-xs h-8"
+            className="h-8 text-xs"
           />
           {status === "error" && (
-            <p className="text-xs text-destructive">{errorMessage}</p>
+            <p className="text-xs text-[var(--status-danger)]">{errorMessage}</p>
           )}
           <Button
             type="submit"
             disabled={status === "submitting"}
             size="sm"
             variant="destructive"
-            className="w-full text-xs h-7"
+            className="w-full h-8 text-xs cursor-pointer"
           >
-            {status === "submitting" ? "Submitting…" : "Confirm Report"}
+            {status === "submitting" ? "Submitting..." : "Confirm report"}
           </Button>
         </form>
       )}

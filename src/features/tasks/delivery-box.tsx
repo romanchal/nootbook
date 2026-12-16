@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { deliverTaskAction, acceptTaskDeliveryAction } from "./actions";
 import { releaseEscrowAction } from "@/features/wallet/actions";
-import { Button } from "@/components/ui/button";
 
 interface DeliveryBoxProps {
   taskId: string;
@@ -44,16 +43,18 @@ export function DeliveryBox({
   }
 
   function handleAccept() {
-    if (!confirm("Accept this delivery? This will release escrow funds to the earner and conclude the task.")) {
+    if (
+      !confirm(
+        "Accept this delivery? This will release escrow funds to the earner and conclude the task.",
+      )
+    ) {
       return;
     }
     setError(null);
 
     startTransition(async () => {
-      // First attempt to release escrow funds (splits commission & pays earner)
       const res = await releaseEscrowAction(taskId);
       if (res.error) {
-        // Fallback to standard delivery acceptance if no escrow hold was attached
         const fallbackRes = await acceptTaskDeliveryAction(taskId);
         if (fallbackRes.error) {
           setError(res.error);
@@ -67,22 +68,24 @@ export function DeliveryBox({
   }
 
   return (
-    <div className="rounded-xl border bg-card p-5 space-y-4 shadow-2xs">
-      <div className="flex items-center justify-between">
+    <div className="atelier-card p-5 space-y-4">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Task Delivery & Handover</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Peer-to-peer delivery submission and student inspection.
+          <h3 className="text-base font-semibold text-[var(--text-primary)]">
+            Task delivery and handover
+          </h3>
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            Peer delivery submission and requester inspection
           </p>
         </div>
 
         <span
-          className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${
+          className={`rounded-[var(--radius-badge)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] px-2.5 py-0.5 text-xs font-medium ${
             status === "ACCEPTED"
-              ? "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/20"
+              ? "text-[var(--status-success)]"
               : status === "DELIVERED"
-              ? "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20"
-              : "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20"
+                ? "text-[var(--status-info)]"
+                : "text-[var(--text-primary)]"
           }`}
         >
           {status}
@@ -90,80 +93,79 @@ export function DeliveryBox({
       </div>
 
       {error && (
-        <div className="rounded-lg bg-destructive/10 p-2.5 text-xs text-destructive font-medium">
+        <div className="rounded-[var(--radius-inner)] border border-[var(--status-danger)] bg-[var(--bg-sunken)] p-3 text-xs font-medium text-[var(--status-danger)]">
           {error}
         </div>
       )}
 
-      {/* Case 1: Assigned earner delivering work */}
       {status === "ASSIGNED" && isAssignedEarner && (
         <form onSubmit={handleDeliver} className="space-y-3 text-xs">
-          <div className="space-y-1">
-            <label className="font-semibold text-foreground">Delivery Notes & File Links</label>
+          <div className="space-y-1.5">
+            <label htmlFor="delivery-notes" className="block font-medium text-[var(--text-primary)]">
+              Delivery notes and file links
+            </label>
             <textarea
+              id="delivery-notes"
               rows={4}
               required
               minLength={5}
-              placeholder="Paste Google Drive/OneDrive links to the formatted document/slides, code files, or summary of work completed..."
+              placeholder="Paste links to formatted files, code repositories, or summary of completed work..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-md border bg-background p-2.5 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-hidden"
+              className="w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)]"
             />
           </div>
 
-          <Button type="submit" disabled={isPending} className="w-full">
-            {isPending ? "Submitting..." : "Submit Delivery to Student →"}
-          </Button>
+          <button
+            type="submit"
+            disabled={isPending}
+            className="btn-primary h-10 w-full rounded-[var(--radius-inner)] text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50 cursor-pointer"
+          >
+            {isPending ? "Submitting..." : "Submit delivery"}
+          </button>
         </form>
       )}
 
-      {/* Case 2: In progress, waiting for earner */}
       {status === "ASSIGNED" && !isAssignedEarner && (
-        <div className="rounded-lg bg-muted/40 p-4 text-xs text-muted-foreground text-center">
-          {earnerName} is currently working on this task. Once they submit their delivery, you will be able to review and accept it here.
+        <div className="py-3 text-sm text-[var(--text-secondary)]">
+          {earnerName} is currently working on this task. Once they submit their delivery, you can inspect and accept it here.
         </div>
       )}
 
-      {/* Case 3: Delivered, awaiting student acceptance */}
       {status === "DELIVERED" && (
-        <div className="space-y-3 text-xs">
-          <div className="rounded-lg bg-purple-500/5 border border-purple-500/20 p-3.5 space-y-1.5">
-            <div className="font-semibold text-purple-800 dark:text-purple-300 flex items-center gap-1.5">
-              <span>📦</span> Work Delivered by {earnerName}
+        <div className="space-y-3">
+          <div className="space-y-2">
+            <div className="text-sm font-semibold text-[var(--text-primary)]">
+              Work delivered by {earnerName}
             </div>
             {deliveryNotes && (
-              <p className="text-foreground whitespace-pre-wrap pt-1 font-mono text-[11px] bg-background/50 p-2 rounded border">
+              <p className="rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] p-3 font-mono text-xs text-[var(--text-primary)] whitespace-pre-wrap">
                 {deliveryNotes}
               </p>
             )}
           </div>
 
           {isOwner && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-              <span className="text-[11px] text-muted-foreground">
-                Please inspect the delivery. If everything looks good, click accept to complete the task.
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
+              <span className="text-xs text-[var(--text-secondary)]">
+                Inspect the delivery before releasing escrow funds.
               </span>
-              <Button
+              <button
                 type="button"
                 onClick={handleAccept}
                 disabled={isPending}
-                size="sm"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+                className="btn-primary rounded-[var(--radius-inner)] px-4 py-2 text-xs font-semibold transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50 cursor-pointer"
               >
-                {isPending ? "Accepting..." : "Accept Delivery & Complete Task ✓"}
-              </Button>
+                {isPending ? "Accepting..." : "Accept delivery & complete task"}
+              </button>
             </div>
           )}
         </div>
       )}
 
-      {/* Case 4: Accepted */}
       {status === "ACCEPTED" && (
-        <div className="rounded-lg bg-teal-500/10 border border-teal-500/20 p-3.5 text-xs text-teal-800 dark:text-teal-300 flex items-center gap-2">
-          <span className="text-lg">✅</span>
-          <div>
-            <strong>Task successfully completed!</strong> Both parties have concluded this task.
-          </div>
+        <div className="text-sm font-medium text-[var(--status-success)]">
+          Task completed. Escrow funds have been settled.
         </div>
       )}
     </div>

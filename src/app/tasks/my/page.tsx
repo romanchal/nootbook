@@ -12,7 +12,7 @@ export default async function MyTasksPage() {
 
   if (!collegeId) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <AppNavbar
           user={{
             id: user.id,
@@ -24,7 +24,9 @@ export default async function MyTasksPage() {
           }}
         />
         <main className="mx-auto max-w-4xl px-4 py-12 text-center">
-          <p className="text-sm text-destructive">No college profile associated with your account.</p>
+          <p className="text-sm text-[var(--status-danger)]">
+            No college profile associated with your account.
+          </p>
         </main>
       </div>
     );
@@ -33,7 +35,7 @@ export default async function MyTasksPage() {
   const tasks = await getStudentPostedTasks(collegeId, user.id);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background ambient-mesh pb-20 md:pb-12">
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-20 lg:pb-12">
       <AppNavbar
         user={{
           id: user.id,
@@ -45,25 +47,20 @@ export default async function MyTasksPage() {
         }}
       />
 
-      <main className="mx-auto w-full max-w-5xl px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Link href="/dashboard" className="hover:text-foreground transition-colors">
+      <main className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-8 px-4 py-8 sm:px-6">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+          <Link href="/dashboard" className="hover:text-[var(--text-primary)]">
             Dashboard
           </Link>
-          <span>/</span>
-          <Link href="/tasks" className="hover:text-foreground transition-colors">
+          <span className="text-[var(--text-muted)]">/</span>
+          <Link href="/tasks" className="hover:text-[var(--text-primary)]">
             Marketplace
           </Link>
-          <span>/</span>
-          <span className="text-foreground font-semibold">My Tasks</span>
+          <span className="text-[var(--text-muted)]">/</span>
+          <span className="font-semibold text-[var(--text-primary)]">My tasks</span>
         </nav>
 
-        {/* Interactive My Tasks Client Component */}
-        <MyTasksClient
-          tasks={tasks}
-          collegeName={user.college?.name}
-        />
+        <MyTasksClient tasks={tasks} collegeName={user.college?.name} />
       </main>
     </div>
   );

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAppUser } from "@/features/auth/guards";
-import { getSemesterSubjects } from "@/features/library/queries";
+import { getSemesterSubjects, getSemesterStages } from "@/features/library/queries";
 import { getSemesterYearName } from "@/features/library/format";
 import { AppNavbar } from "@/components/layout/app-navbar";
 
@@ -20,7 +20,11 @@ export default async function SemesterPage({ params }: SemesterPageProps) {
     notFound();
   }
 
-  const result = await getSemesterSubjects(user.collegeId, deptCode, semesterNum);
+  const [result, stages] = await Promise.all([
+    getSemesterSubjects(user.collegeId, deptCode, semesterNum),
+    getSemesterStages(user.collegeId, deptCode, semesterNum),
+  ]);
+
   if (!result) {
     notFound();
   }
@@ -29,7 +33,7 @@ export default async function SemesterPage({ params }: SemesterPageProps) {
   const yearName = getSemesterYearName(semesterNum);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background ambient-mesh pb-20 md:pb-12">
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-20 lg:pb-12">
       <AppNavbar
         user={{
           id: user.id,
@@ -41,104 +45,107 @@ export default async function SemesterPage({ params }: SemesterPageProps) {
         }}
       />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 sm:px-6 py-6 sm:py-8">
-        {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
-          <Link href="/dashboard" className="hover:text-blue-700 transition-colors">
+      <main className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-8 px-4 py-8 sm:px-6">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[var(--text-secondary)] flex-wrap">
+          <Link href="/dashboard" className="hover:text-[var(--text-primary)]">
             Dashboard
           </Link>
-          <span>/</span>
-          <Link href="/library" className="hover:text-blue-700 transition-colors">
+          <span className="text-[var(--text-muted)]">/</span>
+          <Link href="/library" className="hover:text-[var(--text-primary)]">
             Library
           </Link>
-          <span>/</span>
-          <Link href={`/library/${department.code.toLowerCase()}`} className="hover:text-blue-700 transition-colors">
+          <span className="text-[var(--text-muted)]">/</span>
+          <Link
+            href={`/library/${department.code.toLowerCase()}`}
+            className="hover:text-[var(--text-primary)]"
+          >
             {department.code}
           </Link>
-          <span>/</span>
-          <span className="font-semibold text-foreground">Semester {semesterNum}</span>
+          <span className="text-[var(--text-muted)]">/</span>
+          <span className="font-semibold text-[var(--text-primary)] tabular-nums">
+            Semester {semesterNum}
+          </span>
         </nav>
 
-        {/* Header Hero Banner */}
-        <div className="relative overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-br from-card via-card to-blue-500/5 p-6 sm:p-8 shadow-sm">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="rounded-lg bg-blue-700 text-white px-2.5 py-0.5 text-xs font-bold shadow-2xs">
-                {yearName} · Semester {semesterNum}
-              </span>
-              <span className="text-xs text-muted-foreground">Autonomous Curriculum</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              {department.name} — Sem {semesterNum}
+        <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[var(--border-hairline)] pb-6">
+          <div className="space-y-1.5">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+              {department.name} · Semester {semesterNum}
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-xl leading-relaxed">
-              Select a subject below to view verified Term I & Term II examination papers, university questions, and topper study notes.
+            <p className="max-w-[65ch] text-sm text-[var(--text-secondary)] [text-wrap:pretty]">
+              {yearName}. Select a subject to inspect Term I, Term II, and Semester Exam question papers or lecture notes.
             </p>
           </div>
-        </div>
 
-        {/* Subjects Grid */}
-        <section className="space-y-3.5">
+          <Link
+            href="/library/upload"
+            className="btn-primary inline-flex items-center justify-center rounded-[var(--radius-inner)] px-4 py-2 text-sm font-semibold hover:bg-[var(--accent-hover)] shrink-0"
+          >
+            Upload resource
+          </Link>
+        </section>
+
+        {/* Hermes Stage Strip (when stages are provisioned for this semester) */}
+        {stages.length > 0 && (
+          <section aria-label="Examination stages" className="inline-metric-strip">
+            {stages.map((stage) => (
+              <div key={stage.id} className="metric-cell">
+                <span className="text-xs text-[var(--text-secondary)]">
+                  {stage.type === "SEMESTER_EXAM" ? "Semester exam" : "Term stage"}
+                </span>
+                <span className="font-display text-xl font-semibold text-[var(--text-primary)]">
+                  {stage.label}
+                </span>
+                <span className="text-xs text-[var(--text-secondary)] tabular-nums">
+                  {stage.subjectOfferings.length} offerings · {stage._count.resources} resources
+                </span>
+              </div>
+            ))}
+          </section>
+        )}
+
+        <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground flex items-center gap-2">
-              <span>📖</span> Curriculum Subjects
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+              Curriculum subjects
             </h2>
-            <span className="rounded-full bg-blue-50 dark:bg-blue-950 px-2.5 py-0.5 text-xs font-bold text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            <span className="text-sm text-[var(--text-secondary)] tabular-nums">
               {subjects.length} subjects
             </span>
           </div>
 
           {subjects.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-border p-12 text-center text-sm text-muted-foreground bg-card/50">
+            <div className="atelier-card p-12 text-center text-sm text-[var(--text-secondary)]">
               No subjects uploaded yet for Semester {semesterNum}.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {subjects.map((sub) => {
-                const hasPapers = sub._count.resources > 0;
+                const resourceCount = sub._count.resources;
                 return (
                   <Link
                     key={sub.id}
                     href={`/library/${department.code.toLowerCase()}/subject/${sub.id}`}
-                    className={`group relative flex flex-col justify-between rounded-2xl border p-5 transition-all shadow-xs hover:-translate-y-0.5 ${
-                      hasPapers
-                        ? "border-blue-500/40 bg-gradient-to-br from-card via-card to-blue-500/5 hover:border-blue-600 hover:shadow-md"
-                        : "border-border/80 bg-card hover:border-border hover:shadow-sm"
-                    }`}
+                    className="atelier-card flex flex-col justify-between gap-4 p-5 transition-colors hover:bg-[var(--bg-surface-active)]"
                   >
-                    <div>
+                    <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        {sub.code ? (
-                          <span className={`font-mono text-xs font-extrabold rounded-lg px-2.5 py-0.5 ${
-                            hasPapers
-                              ? "bg-blue-700 text-white"
-                              : "bg-muted text-muted-foreground"
-                          }`}>
-                            {sub.code}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">Core</span>
-                        )}
-
-                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                          hasPapers
-                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20"
-                            : "bg-muted text-muted-foreground"
-                        }`}>
-                          {hasPapers ? `📄 ${sub._count.resources} Exam Papers Live` : "0 Resources"}
+                        <span className="font-mono text-xs font-semibold text-[var(--text-secondary)]">
+                          {sub.code || "Core"}
+                        </span>
+                        <span className="text-xs font-medium tabular-nums text-[var(--text-secondary)]">
+                          {resourceCount} {resourceCount === 1 ? "resource" : "resources"}
                         </span>
                       </div>
 
-                      <h3 className="mt-3 text-base sm:text-lg font-bold text-foreground group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors">
+                      <h3 className="text-lg font-semibold text-[var(--text-primary)]">
                         {sub.name}
                       </h3>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-border/50 pt-2.5 text-xs">
-                      <span className="text-muted-foreground">Term Papers & Notes</span>
-                      <span className="font-bold text-blue-700 dark:text-blue-300 group-hover:translate-x-1 transition-transform">
-                        Explore →
-                      </span>
+                    <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-sm">
+                      <span className="text-[var(--text-secondary)]">Papers and notes</span>
+                      <span className="font-medium text-[var(--accent-primary)]">Explore</span>
                     </div>
                   </Link>
                 );

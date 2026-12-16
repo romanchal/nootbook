@@ -21,7 +21,7 @@ export default async function PaperPage({ params }: PaperPageProps) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 ambient-mesh pb-20 md:pb-12 print:bg-white print:p-0">
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-20 lg:pb-12 print:bg-white print:p-0">
       <div className="print:hidden">
         <AppNavbar
           user={{
@@ -35,29 +35,29 @@ export default async function PaperPage({ params }: PaperPageProps) {
         />
       </div>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 sm:px-6 py-6 sm:py-8 print:p-0 print:max-w-none">
-        {/* Breadcrumb Navigation (hidden in print) */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground print:hidden">
-          <Link href="/dashboard" className="hover:text-blue-700 transition-colors">
+      <main className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-6 px-4 py-8 sm:px-6 print:max-w-none print:p-0">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[var(--text-secondary)] print:hidden">
+          <Link href="/dashboard" className="hover:text-[var(--text-primary)]">
             Dashboard
           </Link>
-          <span>/</span>
-          <Link href="/library" className="hover:text-blue-700 transition-colors">
+          <span className="text-[var(--text-muted)]">/</span>
+          <Link href="/library" className="hover:text-[var(--text-primary)]">
             Library
           </Link>
-          <span>/</span>
-          <Link href="/library/ai" className="hover:text-blue-700 transition-colors">
+          <span className="text-[var(--text-muted)]">/</span>
+          <Link href="/library/ai" className="hover:text-[var(--text-primary)]">
             AI
           </Link>
-          <span>/</span>
-          <Link href="/library/ai/sem/3" className="hover:text-blue-700 transition-colors">
+          <span className="text-[var(--text-muted)]">/</span>
+          <Link href="/library/ai/sem/3" className="hover:text-[var(--text-primary)]">
             Sem 3
           </Link>
-          <span>/</span>
-          <span className="font-semibold text-foreground">{paper.courseCode} ({paper.term})</span>
+          <span className="text-[var(--text-muted)]">/</span>
+          <span className="font-semibold text-[var(--text-primary)]">
+            {paper.courseCode} ({paper.term})
+          </span>
         </nav>
 
-        {/* Paper Sheet Component */}
         <PBCOEExamPaperSheet paper={paper} showPrintAction={true} />
       </main>
     </div>

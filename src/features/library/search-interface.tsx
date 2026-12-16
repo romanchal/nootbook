@@ -3,10 +3,10 @@
 import { useTransition } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { formatFileSize, RESOURCE_TYPE_META } from "@/features/library/format";
 import { ResourceDownloadButton } from "@/features/library/download-button";
 import { BookmarkButton } from "@/features/library/bookmark-button";
-import { Button } from "@/components/ui/button";
 import type { ResourceType } from "@/generated/prisma/client";
 import type { SearchResultItem } from "./search";
 
@@ -84,149 +84,144 @@ export function SearchInterface({
   return (
     <div className="space-y-6">
       {/* Search Input Bar */}
-      <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-muted-foreground">
-          <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-          </svg>
-        </div>
+      <form
+        onSubmit={handleSearchSubmit}
+        className="flex items-center gap-2 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-1.5 shadow-[var(--shadow-surface)] focus-within:border-[var(--border-focus)]"
+      >
+        <Search className="ml-2.5 h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
         <input
           type="search"
           name="q"
           defaultValue={initialQuery}
           placeholder="Search by subject, title (e.g. DBMS, DSA), unit, exam, or tag..."
-          className="h-12 w-full rounded-xl border border-input bg-card pl-11 pr-24 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20"
+          aria-label="Search resources"
+          className="h-9 w-full bg-transparent px-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
         />
-        <div className="absolute inset-y-0 right-1.5 flex items-center gap-1">
-          <Button type="submit" size="sm" disabled={isPending} className="h-9 px-3">
-            {isPending ? "Searching…" : "Search"}
-          </Button>
-        </div>
+        <button
+          type="submit"
+          disabled={isPending}
+          className="btn-primary h-9 shrink-0 rounded-[var(--radius-inner)] px-4 text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50 cursor-pointer"
+        >
+          {isPending ? "Searching..." : "Search"}
+        </button>
       </form>
 
-      {/* Filter Control Bar */}
-      <div className="rounded-xl border bg-card/60 p-4 shadow-2xs backdrop-blur-xs space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Department Filter */}
-          <div className="flex-1 min-w-[140px]">
-            <label className="mb-1 block text-xs font-semibold text-muted-foreground">Department</label>
-            <select
-              value={initialDept}
-              onChange={(e) => updateFilter({ dept: e.target.value || null })}
-              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs text-foreground focus:border-primary focus:outline-hidden"
-            >
-              <option value="">All Departments</option>
-              {filterOptions.departments.map((d) => (
-                <option key={d.code} value={d.code}>
-                  {d.name} ({d.code})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Semester Filter */}
-          <div className="w-32">
-            <label className="mb-1 block text-xs font-semibold text-muted-foreground">Semester</label>
-            <select
-              value={initialSem ?? ""}
-              onChange={(e) => updateFilter({ sem: e.target.value ? Number(e.target.value) : null })}
-              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs text-foreground focus:border-primary focus:outline-hidden"
-            >
-              <option value="">All Semesters</option>
-              {filterOptions.semesters.map((s) => (
-                <option key={s} value={s}>
-                  Semester {s}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Resource Type Filter */}
-          <div className="flex-1 min-w-[160px]">
-            <label className="mb-1 block text-xs font-semibold text-muted-foreground">Category</label>
-            <select
-              value={initialType ?? ""}
-              onChange={(e) => updateFilter({ type: (e.target.value as ResourceType) || null })}
-              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs text-foreground focus:border-primary focus:outline-hidden"
-            >
-              <option value="">All Categories</option>
-              {filterOptions.resourceTypes.map((t) => (
-                <option key={t} value={t}>
-                  {RESOURCE_TYPE_META[t]?.label ?? t}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Verified Only Toggle */}
-          <div className="flex items-end pb-1.5 pt-2">
-            <label className="flex cursor-pointer items-center gap-2 select-none">
-              <input
-                type="checkbox"
-                checked={initialVerified}
-                onChange={(e) => updateFilter({ verified: e.target.checked ? "true" : null })}
-                className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
-              />
-              <span className="text-xs font-medium text-foreground flex items-center gap-1">
-                <svg className="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                </svg>
-                Verified Only
-              </span>
-            </label>
-          </div>
-
-          {/* Reset button */}
-          {hasActiveFilters && (
-            <div className="flex items-end pb-1.5">
-              <button
-                type="button"
-                onClick={handleReset}
-                className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 transition-colors"
-              >
-                Clear all filters
-              </button>
-            </div>
-          )}
+      {/* Open-Canvas Filter Bar */}
+      <div className="flex flex-wrap items-end gap-4 border-y border-[var(--border-hairline)] py-4">
+        <div className="flex-1 min-w-[160px]">
+          <label
+            htmlFor="filter-dept"
+            className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
+          >
+            Department
+          </label>
+          <select
+            id="filter-dept"
+            value={initialDept}
+            onChange={(e) => updateFilter({ dept: e.target.value || null })}
+            className="h-9 w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--border-focus)]"
+          >
+            <option value="">All departments</option>
+            {filterOptions.departments.map((d) => (
+              <option key={d.code} value={d.code}>
+                {d.name} ({d.code})
+              </option>
+            ))}
+          </select>
         </div>
+
+        <div className="w-36">
+          <label
+            htmlFor="filter-sem"
+            className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
+          >
+            Semester
+          </label>
+          <select
+            id="filter-sem"
+            value={initialSem ?? ""}
+            onChange={(e) => updateFilter({ sem: e.target.value ? Number(e.target.value) : null })}
+            className="h-9 w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--border-focus)]"
+          >
+            <option value="">All semesters</option>
+            {filterOptions.semesters.map((s) => (
+              <option key={s} value={s}>
+                Semester {s}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex-1 min-w-[170px]">
+          <label
+            htmlFor="filter-type"
+            className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
+          >
+            Category
+          </label>
+          <select
+            id="filter-type"
+            value={initialType ?? ""}
+            onChange={(e) => updateFilter({ type: (e.target.value as ResourceType) || null })}
+            className="h-9 w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--border-focus)]"
+          >
+            <option value="">All categories</option>
+            {filterOptions.resourceTypes.map((t) => (
+              <option key={t} value={t}>
+                {RESOURCE_TYPE_META[t]?.label ?? t}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <label className="flex h-9 cursor-pointer items-center gap-2 select-none text-sm text-[var(--text-primary)]">
+          <input
+            type="checkbox"
+            checked={initialVerified}
+            onChange={(e) => updateFilter({ verified: e.target.checked ? "true" : null })}
+            className="h-4 w-4 rounded border-[var(--border-hairline)] accent-[var(--accent-primary)]"
+          />
+          <span>Verified only</span>
+        </label>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={handleReset}
+            className="h-9 text-sm font-medium text-[var(--accent-primary)] hover:underline cursor-pointer"
+          >
+            Clear filters
+          </button>
+        )}
       </div>
 
-      {/* Speed & Results Meta Bar */}
-      <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
-        <div className="flex items-center gap-2">
-          <span>
-            Found <strong className="text-foreground font-semibold">{total}</strong> {total === 1 ? "resource" : "resources"}
-          </span>
-          {hasActiveFilters && (
-            <span className="inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-[11px] font-mono">
-              filtered
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span>{durationMs} ms</span>
-        </div>
+      {/* Results Meta */}
+      <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] tabular-nums">
+        <span>
+          Found <strong className="font-semibold text-[var(--text-primary)]">{total}</strong>{" "}
+          {total === 1 ? "resource" : "resources"}
+        </span>
+        <span>{durationMs} ms</span>
       </div>
 
       {/* Results List */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         {results.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed p-12 text-center bg-card/40">
-            <div className="rounded-full bg-muted p-3 text-muted-foreground">
-              <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-              </svg>
-            </div>
-            <h3 className="mt-3 text-sm font-semibold text-foreground">No resources matched your search</h3>
-            <p className="mt-1 text-xs text-muted-foreground max-w-sm">
+          <div className="atelier-card p-12 text-center space-y-3">
+            <h3 className="text-lg font-semibold text-[var(--text-primary)]">
+              No resources matched your search
+            </h3>
+            <p className="mx-auto max-w-sm text-sm text-[var(--text-secondary)]">
               Try adjusting your query, selecting a different department, or clearing the verified-only filter.
             </p>
             {hasActiveFilters && (
-              <Button onClick={handleReset} variant="outline" size="sm" className="mt-4 text-xs">
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex items-center justify-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-active)] cursor-pointer"
+              >
                 Reset all filters
-              </Button>
+              </button>
             )}
           </div>
         ) : (
@@ -235,43 +230,23 @@ export function SearchInterface({
             const isBookmarked = bookmarkedSet.has(item.id);
 
             return (
-              <article
-                key={item.id}
-                className="group relative rounded-xl border bg-card p-4 shadow-2xs transition-all hover:border-foreground/20 hover:shadow-xs space-y-3"
-              >
-                {/* Meta Header */}
+              <article key={item.id} className="atelier-card flex flex-col gap-4 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span
-                      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
-                        typeMeta?.badgeClass ?? "bg-muted text-muted-foreground"
-                      }`}
-                    >
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
+                    <span className="rounded-[var(--radius-badge)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] px-2.5 py-0.5 font-medium text-[var(--text-primary)]">
                       {typeMeta?.label ?? item.type}
                     </span>
-
-                    <span className="rounded bg-muted/80 px-2 py-0.5 text-xs font-medium text-foreground">
+                    <span className="tabular-nums">
                       {item.department.code} · Sem {item.class.semester}
                     </span>
-
-                    {item.academicYear && (
-                      <span className="rounded bg-muted/60 px-1.5 py-0.5 text-[11px] text-muted-foreground">
-                        {item.academicYear}
-                      </span>
-                    )}
-
+                    {item.academicYear && <span className="tabular-nums">{item.academicYear}</span>}
                     {item.verifiedBadge && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                        <svg className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                        </svg>
-                        Verified
-                      </span>
+                      <span className="font-medium text-[var(--status-success)]">Verified</span>
                     )}
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground font-mono">
+                    <span className="text-xs tabular-nums text-[var(--text-secondary)]">
                       {formatFileSize(item.fileSize)}
                     </span>
                     <BookmarkButton
@@ -282,45 +257,32 @@ export function SearchInterface({
                   </div>
                 </div>
 
-                {/* Title & Subject Info */}
                 <div>
-                  <h3 className="text-base font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors">
+                  <h3 className="text-lg font-semibold text-[var(--text-primary)]">
                     {item.title}
                   </h3>
-                  <div className="mt-0.5 text-xs text-muted-foreground flex items-center gap-1.5">
+                  <div className="mt-1 text-sm text-[var(--text-secondary)]">
                     <Link
                       href={`/library/${item.department.code.toLowerCase()}/subject/${item.subject.id}`}
-                      className="hover:underline hover:text-foreground font-medium"
+                      className="font-medium text-[var(--text-primary)] hover:underline"
                     >
                       {item.subject.name}
                       {item.subject.code ? ` (${item.subject.code})` : ""}
                     </Link>
                   </div>
                   {item.description && (
-                    <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+                    <p className="mt-1 text-sm text-[var(--text-secondary)] line-clamp-2">
                       {item.description}
                     </p>
                   )}
                 </div>
 
-                {/* Tags */}
-                {item.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {item.tags.map((tag) => (
-                      <span
-                        key={tag.id}
-                        className="rounded bg-muted/60 px-1.5 py-0.5 text-[11px] text-muted-foreground"
-                      >
-                        #{tag.name}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {/* Action Row */}
-                <div className="flex items-center justify-between border-t pt-3">
-                  <span className="text-xs text-muted-foreground">
-                    Uploaded by <span className="font-medium text-foreground">{item.uploader.name}</span>
+                <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-4">
+                  <span className="text-sm text-[var(--text-secondary)]">
+                    Uploaded by{" "}
+                    <span className="font-medium text-[var(--text-primary)]">
+                      {item.uploader.name}
+                    </span>
                   </span>
 
                   <ResourceDownloadButton

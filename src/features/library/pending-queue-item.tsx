@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Check } from "lucide-react";
 import { approveUploadAction, rejectUploadAction } from "./actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -78,47 +79,47 @@ export function PendingQueueItem({ resource }: PendingResourceItemProps) {
   }
 
   return (
-    <article className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-xs">
+    <article className="atelier-card flex flex-col gap-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
           <span
-            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${meta.badgeClass}`}
+            className={`inline-flex items-center rounded-[var(--radius-badge)] border px-2.5 py-0.5 font-medium ${meta.badgeClass}`}
           >
             {meta.label}
           </span>
-          <span className="rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+          <span className="tabular-nums">
             {resource.department.code} · Sem {resource.class.semester}
           </span>
           {resource.academicYear && (
-            <span className="rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-              {resource.academicYear}
-            </span>
+            <span className="tabular-nums">{resource.academicYear}</span>
           )}
         </div>
 
-        <span className="font-mono text-xs text-muted-foreground">
+        <span className="text-xs tabular-nums text-[var(--text-secondary)]">
           {formatFileSize(resource.fileSize)}
         </span>
       </div>
 
       <div>
-        <h3 className="text-base font-semibold tracking-tight text-foreground">
+        <h3 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
           {resource.title}
         </h3>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Subject: <span className="font-medium text-foreground">{resource.subject.name}</span>
+        <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+          Subject:{" "}
+          <span className="font-medium text-[var(--text-primary)]">{resource.subject.name}</span>
           {resource.subject.code ? ` (${resource.subject.code})` : ""}
         </p>
         {resource.description && (
-          <p className="mt-2 text-xs text-muted-foreground line-clamp-2">
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)] line-clamp-2">
             {resource.description}
           </p>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-secondary)]">
         <div>
-          Uploaded by <span className="font-medium text-foreground">{resource.uploader.name}</span>
+          Uploaded by{" "}
+          <span className="font-medium text-[var(--text-primary)]">{resource.uploader.name}</span>
           {resource.uploader.email ? ` (${resource.uploader.email})` : ""}
         </div>
 
@@ -130,22 +131,19 @@ export function PendingQueueItem({ resource }: PendingResourceItemProps) {
                 disabled={loading}
                 variant="outline"
                 size="sm"
-                className="text-xs text-destructive hover:bg-destructive/10"
+                className="text-xs text-[var(--status-danger)] cursor-pointer"
               >
                 Reject
               </Button>
-              <Button
+              <button
+                type="button"
                 onClick={handleApprove}
                 disabled={loading}
-                variant="default"
-                size="sm"
-                className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1"
+                className="btn-primary inline-flex items-center gap-1.5 rounded-[var(--radius-inner)] px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50 cursor-pointer"
               >
-                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                </svg>
-                {loading ? "Approving…" : "Approve & Publish"}
-              </Button>
+                <Check className="h-3.5 w-3.5" />
+                <span>{loading ? "Approving..." : "Approve & publish"}</span>
+              </button>
             </>
           ) : (
             <form onSubmit={handleReject} className="flex flex-wrap items-center gap-2">
@@ -154,23 +152,23 @@ export function PendingQueueItem({ resource }: PendingResourceItemProps) {
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="Reason (e.g. illegible, incorrect semester)..."
                 required
-                className="h-8 text-xs w-64"
+                className="h-8 w-64 text-xs"
               />
               <Button
                 type="submit"
                 disabled={loading}
                 variant="destructive"
                 size="sm"
-                className="text-xs"
+                className="text-xs cursor-pointer"
               >
-                {loading ? "Rejecting…" : "Confirm Reject"}
+                {loading ? "Rejecting..." : "Confirm reject"}
               </Button>
               <Button
                 type="button"
                 onClick={() => setRejecting(false)}
                 variant="ghost"
                 size="sm"
-                className="text-xs"
+                className="text-xs cursor-pointer"
               >
                 Cancel
               </Button>
@@ -180,7 +178,9 @@ export function PendingQueueItem({ resource }: PendingResourceItemProps) {
       </div>
 
       {error && (
-        <p className="text-xs text-destructive border-t pt-2">{error}</p>
+        <p className="border-t border-[var(--border-subtle)] pt-2 text-xs text-[var(--status-danger)]">
+          {error}
+        </p>
       )}
     </article>
   );

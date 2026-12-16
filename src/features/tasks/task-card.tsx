@@ -27,65 +27,55 @@ export function TaskCard({ task }: TaskCardProps) {
   return (
     <Link
       href={`/tasks/${task.id}`}
-      className="group block rounded-2xl border border-border/80 bg-card p-5 shadow-2xs transition-all hover:border-amber-500/40 hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+      className="atelier-card group block p-6 transition-colors hover:bg-[var(--bg-surface-active)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ${
-              typeMeta?.badgeClass ?? "bg-muted text-muted-foreground"
-            }`}
-          >
-            <span>{typeMeta?.icon}</span>
-            <span>{typeMeta?.label ?? task.type}</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-xs font-medium text-[var(--text-secondary)]">
+            {typeMeta?.label ?? task.type}
           </span>
-
           <span
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold ${statusMeta.badgeClass}`}
+            className={`rounded-[var(--radius-badge)] border px-2.5 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-current" />
-            <span>{statusMeta.label}</span>
+            {statusMeta.label}
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-            🛡️ Escrow
-          </span>
-          <span className="font-mono text-base font-extrabold text-foreground">
-            {formatPaiseToRupees(task.budgetPaise)}
-          </span>
-        </div>
+        <span className="font-display text-lg font-semibold tabular-nums text-[var(--text-primary)]">
+          {formatPaiseToRupees(task.budgetPaise)}
+        </span>
       </div>
 
-      <div className="mt-3">
-        <h3 className="text-base font-bold tracking-tight text-foreground group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors line-clamp-1">
+      <div className="mt-3 space-y-1">
+        <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)] line-clamp-1">
           {task.title}
         </h3>
-        <p className="mt-1 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+        <p className="text-sm text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
           {task.description}
         </p>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-secondary)]">
         <div className="flex items-center gap-2">
           {task.subject && (
-            <span className="font-medium text-foreground">
-              📖 {task.subject.name}
+            <span className="font-medium text-[var(--text-primary)]">
+              {task.subject.name}
               {task.subject.code ? ` (${task.subject.code})` : ""}
             </span>
           )}
-          {task.student && <span>· by {task.student.name}</span>}
+          {task.student && <span>· {task.student.name}</span>}
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="font-semibold text-foreground">
+        <div className="flex items-center gap-3 tabular-nums">
+          <span className="font-medium text-[var(--text-primary)]">
             {task._count?.bids ?? 0} {task._count?.bids === 1 ? "bid" : "bids"}
           </span>
           <span
-            className={`font-mono text-[11px] ${
-              deadlineInfo.isPast ? "text-destructive font-bold" : "text-muted-foreground"
-            }`}
+            className={
+              deadlineInfo.isPast
+                ? "font-semibold text-[var(--status-danger)]"
+                : "text-[var(--text-secondary)]"
+            }
           >
             {deadlineInfo.text}
           </span>

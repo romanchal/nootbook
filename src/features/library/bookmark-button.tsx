@@ -21,14 +21,12 @@ export function BookmarkButton({
   const [isPending, startTransition] = useTransition();
 
   function handleToggle() {
-    // Optimistic toggle
     const nextState = !isBookmarked;
     setIsBookmarked(nextState);
 
     startTransition(async () => {
       const result = await toggleBookmarkAction(resourceId);
       if (result.error || result.bookmarked === undefined) {
-        // Rollback on error
         setIsBookmarked(!nextState);
         console.error("Bookmark toggle error:", result.error);
       } else {
@@ -46,10 +44,10 @@ export function BookmarkButton({
       variant="ghost"
       aria-label={isBookmarked ? "Remove bookmark" : "Save to bookmarks"}
       title={isBookmarked ? "Remove bookmark" : "Save to bookmarks"}
-      className={`transition-all ${
+      className={`transition-colors ${
         isBookmarked
-          ? "text-amber-500 hover:text-amber-600 hover:bg-amber-500/10 dark:text-amber-400"
-          : "text-muted-foreground hover:text-foreground hover:bg-muted"
+          ? "text-[var(--accent-primary)] hover:bg-[var(--bg-surface-active)]"
+          : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-active)] hover:text-[var(--text-primary)]"
       }`}
     >
       <svg

@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { submitTaskReviewAction } from "./actions";
-import { Button } from "@/components/ui/button";
 
 interface ReviewBoxProps {
   taskId: string;
@@ -46,84 +45,101 @@ export function ReviewBox({
     });
   }
 
-  // If already reviewed, display the review card
   if (existingReview) {
     return (
-      <div className="rounded-xl border bg-card p-5 space-y-2.5 shadow-2xs">
+      <div className="atelier-card p-5 space-y-2.5">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-foreground">Task Review & Rating</h3>
-          <span className="text-xs text-amber-500 font-bold">
-            {"★".repeat(existingReview.rating)}
-            {"☆".repeat(5 - existingReview.rating)} ({existingReview.rating}/5)
+          <h3 className="text-base font-semibold text-[var(--text-primary)]">
+            Task review and rating
+          </h3>
+          <span className="text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+            {existingReview.rating} / 5
           </span>
         </div>
 
         {existingReview.comment && (
-          <p className="text-xs text-muted-foreground bg-muted/30 p-3 rounded-lg border italic">
+          <p className="border-l-2 border-[var(--border-hairline)] pl-3 text-sm italic text-[var(--text-secondary)]">
             &ldquo;{existingReview.comment}&rdquo;
           </p>
         )}
 
-        <div className="text-[11px] text-muted-foreground">
-          Reviewed by <strong>{existingReview.reviewer.name}</strong> on{" "}
-          {new Date(existingReview.createdAt).toLocaleDateString("en-IN")}
+        <div className="text-xs text-[var(--text-secondary)] tabular-nums">
+          Reviewed by{" "}
+          <strong className="font-medium text-[var(--text-primary)]">
+            {existingReview.reviewer.name}
+          </strong>{" "}
+          on {new Date(existingReview.createdAt).toLocaleDateString("en-IN")}
         </div>
       </div>
     );
   }
 
-  // If not reviewed yet and caller is the task poster
   if (isOwner) {
     return (
-      <div className="rounded-xl border bg-card p-5 space-y-4 shadow-2xs">
+      <div className="atelier-card p-5 space-y-4">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Leave a Review for {earnerName}</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Your honest rating helps fellow students discover verified top campus earners.
+          <h3 className="text-base font-semibold text-[var(--text-primary)]">
+            Leave a review for {earnerName}
+          </h3>
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            Your rating helps classmates identify reliable campus earners.
           </p>
         </div>
 
         {error && (
-          <div className="rounded-lg bg-destructive/10 p-2.5 text-xs text-destructive font-medium">
+          <div className="rounded-[var(--radius-inner)] border border-[var(--status-danger)] bg-[var(--bg-sunken)] p-3 text-xs font-medium text-[var(--status-danger)]">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-3 text-xs">
-          <div className="space-y-1">
-            <label className="font-semibold text-foreground">Rating (1 to 5 Stars)</label>
-            <div className="flex items-center gap-2">
+          <div className="space-y-1.5">
+            <label className="block font-medium text-[var(--text-primary)]">
+              Rating (1 to 5)
+            </label>
+            <div className="flex items-center gap-1.5">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
                   type="button"
                   onClick={() => setRating(star)}
-                  className={`text-2xl transition-transform hover:scale-110 ${
-                    star <= rating ? "text-amber-500" : "text-muted-foreground/30"
+                  className={`h-8 w-8 rounded-[var(--radius-inner)] border text-sm font-semibold tabular-nums transition-colors cursor-pointer ${
+                    star <= rating
+                      ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
+                      : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
                   }`}
                 >
-                  ★
+                  {star}
                 </button>
               ))}
-              <span className="font-semibold text-foreground ml-2 font-mono">{rating} / 5</span>
+              <span className="ml-2 font-medium tabular-nums text-[var(--text-primary)]">
+                {rating} / 5
+              </span>
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="font-semibold text-foreground">Feedback Comments (optional)</label>
+          <div className="space-y-1.5">
+            <label htmlFor="review-comment" className="block font-medium text-[var(--text-primary)]">
+              Feedback comments (optional)
+            </label>
             <textarea
+              id="review-comment"
               rows={3}
               maxLength={500}
-              placeholder="How was the communication, turnaround time, and quality of work delivered?"
+              placeholder="How was the communication, turnaround time, and deliverable quality?"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              className="w-full rounded-md border bg-background p-2.5 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-hidden"
+              className="w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)]"
             />
           </div>
 
-          <Button type="submit" disabled={isPending} className="w-full">
-            {isPending ? "Submitting..." : "Submit Review & Rating"}
-          </Button>
+          <button
+            type="submit"
+            disabled={isPending}
+            className="btn-primary h-10 w-full rounded-[var(--radius-inner)] text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50 cursor-pointer"
+          >
+            {isPending ? "Submitting..." : "Submit review"}
+          </button>
         </form>
       </div>
     );

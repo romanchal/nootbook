@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { submitBidAction, withdrawBidAction } from "./actions";
-import { Button } from "@/components/ui/button";
 
 interface BidFormProps {
   taskId: string;
@@ -23,7 +22,6 @@ export function BidForm({ taskId, defaultAmountRupees, existingBid }: BidFormPro
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  // 10% standard earner commission calculation
   const earnerCut = Math.round(amountRupees * 0.9);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -57,40 +55,45 @@ export function BidForm({ taskId, defaultAmountRupees, existingBid }: BidFormPro
   }
 
   return (
-    <div className="rounded-xl border bg-card p-5 space-y-4 shadow-2xs">
+    <div className="atelier-card p-5 space-y-4">
       <div>
-        <h3 className="text-sm font-semibold text-foreground">
-          {existingBid ? "Update Your Proposal" : "Submit a Bid for this Task"}
+        <h3 className="text-base font-semibold text-[var(--text-primary)]">
+          {existingBid ? "Update your proposal" : "Submit a bid"}
         </h3>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Verified earners can submit custom pricing and explain their delivery approach.
+        <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+          Verified earners can submit custom pricing and outline their delivery approach.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-lg bg-destructive/10 p-2.5 text-xs text-destructive font-medium">
+        <div className="rounded-[var(--radius-inner)] border border-[var(--status-danger)] bg-[var(--bg-sunken)] p-3 text-xs font-medium text-[var(--status-danger)]">
           {error}
         </div>
       )}
 
       {existingBid && existingBid.status === "PENDING" && (
-        <div className="rounded-lg bg-emerald-500/10 p-2.5 text-xs text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
-          <span>You currently have a pending bid of ₹{Math.round(existingBid.amountPaise / 100)}</span>
+        <div className="flex items-center justify-between gap-2 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] p-3 text-xs text-[var(--text-primary)]">
+          <span className="tabular-nums">
+            Active pending bid: ₹{Math.round(existingBid.amountPaise / 100)}
+          </span>
           <button
             type="button"
             onClick={handleWithdraw}
             disabled={isPending}
-            className="text-xs font-semibold text-rose-500 hover:underline"
+            className="font-semibold text-[var(--status-danger)] hover:underline cursor-pointer"
           >
-            Withdraw Bid
+            Withdraw bid
           </button>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-3 text-xs">
-        <div className="space-y-1">
-          <label className="font-semibold text-foreground">Proposed Bid Amount (₹)</label>
+        <div className="space-y-1.5">
+          <label htmlFor="bid-amount" className="block font-medium text-[var(--text-primary)]">
+            Proposed bid amount (₹)
+          </label>
           <input
+            id="bid-amount"
             type="number"
             min={50}
             max={10000}
@@ -98,29 +101,40 @@ export function BidForm({ taskId, defaultAmountRupees, existingBid }: BidFormPro
             required
             value={amountRupees}
             onChange={(e) => setAmountRupees(Number(e.target.value))}
-            className="h-9 w-full rounded-md border bg-background px-3 text-foreground font-mono focus:border-primary focus:outline-hidden"
+            className="h-9 w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 text-sm tabular-nums text-[var(--text-primary)] focus:border-[var(--border-focus)]"
           />
-          <div className="text-[11px] text-muted-foreground">
-            Estimated payout to your wallet after 10% commission:{" "}
-            <strong className="text-emerald-600 font-mono">₹{earnerCut}</strong>
+          <div className="text-xs text-[var(--text-secondary)] tabular-nums">
+            Estimated payout after 10% commission:{" "}
+            <strong className="font-semibold text-[var(--status-success)]">₹{earnerCut}</strong>
           </div>
         </div>
 
-        <div className="space-y-1">
-          <label className="font-semibold text-foreground">Approach & Pitch to Student</label>
+        <div className="space-y-1.5">
+          <label htmlFor="bid-message" className="block font-medium text-[var(--text-primary)]">
+            Approach and delivery note
+          </label>
           <textarea
+            id="bid-message"
             rows={3}
             maxLength={500}
-            placeholder="Explain your relevant experience, tools you'll use, or estimated delivery turnaround..."
+            placeholder="Explain your relevant experience, tools, or estimated turnaround..."
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full rounded-md border bg-background p-2.5 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-hidden"
+            className="w-full rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)]"
           />
         </div>
 
-        <Button type="submit" disabled={isPending} className="w-full">
-          {isPending ? "Submitting..." : existingBid ? "Update Bid Proposal" : "Submit Bid Proposal →"}
-        </Button>
+        <button
+          type="submit"
+          disabled={isPending}
+          className="btn-primary h-10 w-full rounded-[var(--radius-inner)] text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50 cursor-pointer"
+        >
+          {isPending
+            ? "Submitting..."
+            : existingBid
+              ? "Update bid proposal"
+              : "Submit bid proposal"}
+        </button>
       </form>
     </div>
   );

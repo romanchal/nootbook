@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAppUser } from "@/features/auth/guards";
-import { getDepartmentWithClasses } from "@/features/library/queries";
+import {
+  getDepartmentWithClasses,
+  getDepartmentYearsHierarchy,
+} from "@/features/library/queries";
 import { getSemesterYearName } from "@/features/library/format";
 import { AppNavbar } from "@/components/layout/app-navbar";
 
@@ -19,18 +22,18 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
     notFound();
   }
 
-  const department = await getDepartmentWithClasses(user.collegeId, deptCode, {
-    allowInactive: true,
-  });
+  const [department, yearsHierarchy] = await Promise.all([
+    getDepartmentWithClasses(user.collegeId, deptCode, { allowInactive: true }),
+    getDepartmentYearsHierarchy(user.collegeId, deptCode),
+  ]);
 
   if (!department) {
     notFound();
   }
 
-  // If department is NOT active, render the Coming Soon screen
   if (!department.active) {
     return (
-      <div className="min-h-screen flex flex-col bg-background ambient-mesh pb-20 md:pb-12">
+      <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-20 lg:pb-12">
         <AppNavbar
           user={{
             id: user.id,
@@ -42,65 +45,54 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
           }}
         />
 
-        <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 sm:px-6 py-6 sm:py-8">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Link href="/dashboard" className="hover:text-blue-700 transition-colors">
+        <main className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-8 px-4 py-8 sm:px-6">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+            <Link href="/dashboard" className="hover:text-[var(--text-primary)]">
               Dashboard
             </Link>
-            <span>/</span>
-            <Link href="/library" className="hover:text-blue-700 transition-colors">
+            <span className="text-[var(--text-muted)]">/</span>
+            <Link href="/library" className="hover:text-[var(--text-primary)]">
               Library
             </Link>
-            <span>/</span>
-            <span className="font-semibold text-foreground">{department.name}</span>
+            <span className="text-[var(--text-muted)]">/</span>
+            <span className="font-semibold text-[var(--text-primary)]">{department.name}</span>
           </nav>
 
-          <div className="relative overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-br from-card via-card to-blue-500/10 p-8 sm:p-12 text-center shadow-md">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950 text-3xl text-blue-700 dark:text-blue-300">
-              🚀
-            </div>
-
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950 px-3.5 py-1 text-xs font-bold text-blue-700 dark:text-blue-300">
-              <span>Branch In Preparation</span>
-              <span>·</span>
-              <span>Coming Soon</span>
-            </div>
-
-            <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+          <section className="atelier-card p-8 sm:p-12 text-center space-y-4">
+            <p className="font-mono text-xs font-semibold text-[var(--text-secondary)]">
+              {department.code}
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
               {department.name}
             </h1>
-
-            <p className="mx-auto mt-2 max-w-lg text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Curriculum mapping, university previous year papers, and practical files for {department.name} ({department.code}) are currently being verified by campus class representatives.
+            <p className="mx-auto max-w-lg text-sm text-[var(--text-secondary)] leading-relaxed">
+              Curriculum mapping, previous year papers, and practical files for {department.name} ({department.code}) are currently under review by campus coordinators.
             </p>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/library/ai"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-blue-800 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-800/20 hover:from-blue-800 hover:to-blue-900 hover:scale-[1.02] transition-all"
+                className="btn-primary inline-flex items-center justify-center rounded-[var(--radius-inner)] px-5 py-2.5 text-sm font-semibold hover:bg-[var(--accent-hover)]"
               >
-                <span>🤖</span>
-                <span>Explore Live AI Branch (All 8 Sems) →</span>
+                Explore active AI branch
               </Link>
-
               <Link
                 href="/library"
-                className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-card px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-slate-100 transition-colors"
+                className="inline-flex items-center justify-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-active)]"
               >
-                ← Back to All Branches
+                Back to all branches
               </Link>
             </div>
-          </div>
+          </section>
         </main>
       </div>
     );
   }
 
-  // Active department (AI branch): Group classes by academic year (1, 2, 3, 4)
-  const years = [1, 2, 3, 4];
+  const years =
+    yearsHierarchy.length > 0 ? yearsHierarchy.map((y) => y.number) : [1, 2, 3, 4];
 
   return (
-    <div className="min-h-screen flex flex-col bg-background ambient-mesh pb-20 md:pb-12">
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-20 lg:pb-12">
       <AppNavbar
         user={{
           id: user.id,
@@ -112,106 +104,78 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
         }}
       />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 sm:px-6 py-6 sm:py-8">
-        {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Link href="/dashboard" className="hover:text-blue-700 transition-colors">
+      <main className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-8 px-4 py-8 sm:px-6">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+          <Link href="/dashboard" className="hover:text-[var(--text-primary)]">
             Dashboard
           </Link>
-          <span>/</span>
-          <Link href="/library" className="hover:text-blue-700 transition-colors">
+          <span className="text-[var(--text-muted)]">/</span>
+          <Link href="/library" className="hover:text-[var(--text-primary)]">
             Library
           </Link>
-          <span>/</span>
-          <span className="font-semibold text-foreground">{department.name}</span>
+          <span className="text-[var(--text-muted)]">/</span>
+          <span className="font-semibold text-[var(--text-primary)]">{department.name}</span>
         </nav>
 
-        {/* Header Hero Banner */}
-        <div className="relative overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-br from-card via-card to-blue-500/5 p-6 sm:p-8 shadow-sm">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <span className="rounded-lg bg-emerald-500/10 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                  ● ACTIVE · {department.code}
-                </span>
-                <span className="text-xs text-muted-foreground">Autonomous Curriculum</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                {department.name}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground max-w-xl leading-relaxed">
-                Choose your semester below to access verified examination question papers (Term I & II), unit-wise lecture notes, and practical files.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Link
-                href="/library/search"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-slate-100 transition-colors shadow-2xs"
-              >
-                <span>🔍 Search {department.code}</span>
-              </Link>
-            </div>
+        <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[var(--border-hairline)] pb-6">
+          <div className="space-y-1.5">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+              {department.name}
+            </h1>
+            <p className="max-w-[65ch] text-sm text-[var(--text-secondary)] [text-wrap:pretty]">
+              {department.code} autonomous curriculum. Select a semester to inspect Term I, Term II, and Semester Exam resources.
+            </p>
           </div>
-        </div>
 
-        {/* Years & Semesters Grid */}
-        <div className="flex flex-col gap-6">
+          <Link
+            href={`/library/search?dept=${department.code}`}
+            className="inline-flex items-center justify-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-active)] shrink-0"
+          >
+            Search {department.code}
+          </Link>
+        </section>
+
+        <div className="flex flex-col gap-8">
           {years.map((yearNum) => {
             const yearName = getSemesterYearName(yearNum * 2);
             const sem1 = (yearNum - 1) * 2 + 1;
             const sem2 = yearNum * 2;
+            const yearModel = yearsHierarchy.find((y) => y.number === yearNum);
 
             return (
               <section key={yearNum} className="space-y-3">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
-                  {yearName} (Year {yearNum})
+                <h2 className="text-base font-semibold text-[var(--text-primary)] tabular-nums">
+                  {yearName} · Year {yearNum}
                 </h2>
 
-                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                  {[sem1, sem2].map((sem) => {
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {[sem1, sem2].map((sem, idx) => {
                     const classMatch = department.classes.find((c) => c.semester === sem);
+                    const semModel = yearModel?.semesters.find((s) => s.number === idx + 1);
+                    const stageCount = semModel?.stages.length ?? 0;
                     const subjectCount = classMatch?._count.subjects ?? 0;
                     const paperCount = classMatch?._count.resources ?? 0;
-                    const isSem3 = sem === 3;
 
                     return (
                       <Link
                         key={sem}
                         href={`/library/${department.code.toLowerCase()}/sem/${sem}`}
-                        className={`group flex items-center justify-between rounded-2xl border p-5 transition-all shadow-xs hover:-translate-y-0.5 ${
-                          isSem3 || paperCount > 0
-                            ? "border-blue-500/40 bg-gradient-to-br from-card via-card to-blue-500/5 hover:border-blue-600 hover:shadow-md"
-                            : "border-border/80 bg-card hover:border-blue-400/40 hover:shadow-sm"
-                        }`}
+                        className="atelier-card flex items-center justify-between p-5 transition-colors hover:bg-[var(--bg-surface-active)]"
                       >
                         <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-base font-bold text-foreground group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors">
-                              Semester {sem}
-                            </span>
-                            {isSem3 ? (
-                              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300 animate-pulse">
-                                🔥 Exam Papers Live
-                              </span>
-                            ) : (
-                              <span className="rounded-full bg-blue-50 dark:bg-blue-950 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                                Sem {sem}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-muted-foreground">
-                            {subjectCount > 0 ? `${subjectCount} Curriculum Subjects` : "Curriculum available"}
+                          <p className="text-lg font-semibold text-[var(--text-primary)] tabular-nums">
+                            Semester {sem}
+                          </p>
+                          <p className="text-sm text-[var(--text-secondary)] tabular-nums">
+                            {subjectCount > 0 ? `${subjectCount} subjects` : "Curriculum available"}
                             {" · "}
-                            <span className={paperCount > 0 ? "font-bold text-foreground" : ""}>
-                              {paperCount} {paperCount === 1 ? "resource" : "resources"}
-                            </span>
+                            {paperCount} {paperCount === 1 ? "resource" : "resources"}
+                            {stageCount > 0 ? ` · ${stageCount} stages` : ""}
                           </p>
                         </div>
 
-                        <span className="text-xs font-bold text-blue-700 dark:text-blue-300 group-hover:translate-x-1 transition-transform">
-                          Explore →
+                        <span className="text-sm font-medium text-[var(--accent-primary)] shrink-0">
+                          Explore
                         </span>
                       </Link>
                     );

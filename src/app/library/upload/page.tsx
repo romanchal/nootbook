@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireAppUser } from "@/features/auth/guards";
 import { db } from "@/lib/db";
 import { UploadForm } from "@/features/library/upload-form";
+import { AppNavbar } from "@/components/layout/app-navbar";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,6 @@ export default async function UploadPage({ searchParams }: UploadPageProps) {
     notFound();
   }
 
-  // Fetch all active subjects in this college to populate the select list
   const subjects = await db.subject.findMany({
     where: { collegeId: user.collegeId, active: true },
     orderBy: [{ department: { name: "asc" } }, { name: "asc" }],
@@ -37,39 +37,44 @@ export default async function UploadPage({ searchParams }: UploadPageProps) {
   }));
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
-      {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Link href="/dashboard" className="hover:text-foreground">
-          Dashboard
-        </Link>
-        <span>/</span>
-        <Link href="/library" className="hover:text-foreground">
-          Library
-        </Link>
-        <span>/</span>
-        <span className="font-medium text-foreground">Upload Resource</span>
-      </nav>
-
-      {/* Header */}
-      <div className="flex flex-col gap-1 rounded-xl border bg-card p-6 shadow-xs">
-        <div className="flex items-center gap-2">
-          <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
-            Step 4: Quality Control
-          </span>
-          <span className="text-xs text-muted-foreground">{user.college?.name}</span>
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight">Upload Academic Resource</h1>
-        <p className="text-sm text-muted-foreground">
-          Share previous year question papers, handwritten lecture notes, or practical lab records.
-          All uploads are reviewed by a trusted Class Admin before being published.
-        </p>
-      </div>
-
-      <UploadForm
-        subjects={formattedSubjects}
-        preselectedSubjectId={subjectId}
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-20 lg:pb-12">
+      <AppNavbar
+        user={{
+          id: user.id,
+          name: user.name || "Student",
+          email: user.email,
+          collegeName: user.college?.name,
+          collegeCity: user.college?.city,
+          roles: user.roles,
+        }}
       />
-    </main>
+
+      <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-6">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+          <Link href="/dashboard" className="hover:text-[var(--text-primary)]">
+            Dashboard
+          </Link>
+          <span className="text-[var(--text-muted)]">/</span>
+          <Link href="/library" className="hover:text-[var(--text-primary)]">
+            Library
+          </Link>
+          <span className="text-[var(--text-muted)]">/</span>
+          <span className="font-semibold text-[var(--text-primary)]">Upload resource</span>
+        </nav>
+
+        <section className="space-y-1.5 border-b border-[var(--border-hairline)] pb-6">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+            Upload academic resource
+          </h1>
+          <p className="max-w-[65ch] text-sm text-[var(--text-secondary)] [text-wrap:pretty]">
+            {user.college?.name || "Campus"}: share question papers, lecture notes, or lab records. Submissions are reviewed by a class moderator before publishing.
+          </p>
+        </section>
+
+        <section className="atelier-card p-6">
+          <UploadForm subjects={formattedSubjects} preselectedSubjectId={subjectId} />
+        </section>
+      </main>
+    </div>
   );
 }

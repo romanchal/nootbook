@@ -5,52 +5,52 @@ export const TASK_TYPE_META: Record<
   { label: string; description: string; badgeClass: string; icon: string }
 > = {
   FORMATTING: {
-    label: "Report / Doc Formatting",
+    label: "Report / Doc formatting",
     description: "Font styling, table of contents, IEEE/college guideline margins, page numbering",
-    badgeClass: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20",
-    icon: "📄",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-primary)]",
+    icon: "",
   },
   TYPING: {
-    label: "Typing & Transcription",
+    label: "Typing & transcription",
     description: "Transcribing handwritten rough notes into clean typed Word/LaTeX documents",
-    badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
-    icon: "⌨️",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-primary)]",
+    icon: "",
   },
   SLIDE_DESIGN: {
-    label: "Presentation / PPT Design",
+    label: "Presentation / PPT design",
     description: "Designing clean PowerPoint/Canva slide decks for seminars and project reviews",
-    badgeClass: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20",
-    icon: "📊",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-primary)]",
+    icon: "",
   },
   DIAGRAM: {
-    label: "Diagram & Schematic Drawing",
+    label: "Diagram & schematic drawing",
     description: "Creating digital block diagrams, circuit schematics, UML, and flowcharts",
-    badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20",
-    icon: "📐",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-primary)]",
+    icon: "",
   },
   PROOFREADING: {
-    label: "Proofreading & Editing",
+    label: "Proofreading & editing",
     description: "Grammar correction, language polish, reference citation formatting",
-    badgeClass: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/20",
-    icon: "✍️",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-primary)]",
+    icon: "",
   },
   TUTORING: {
-    label: "1-on-1 Tutoring",
+    label: "1-on-1 tutoring",
     description: "Personal senior student tutoring on syllabus concepts and code walkthroughs",
-    badgeClass: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20",
-    icon: "🎓",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-primary)]",
+    icon: "",
   },
   DOUBT_SOLVING: {
-    label: "Problem & Doubt Solving",
+    label: "Problem & doubt solving",
     description: "Step-by-step mathematical derivation guidance and algorithm explanation",
-    badgeClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20",
-    icon: "💡",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-primary)]",
+    icon: "",
   },
   PROJECT_GUIDANCE: {
-    label: "Project Guidance & Setup",
+    label: "Project guidance & setup",
     description: "Architecture advice, local environment setup, dependency troubleshooting",
-    badgeClass: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20",
-    icon: "🚀",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-primary)]",
+    icon: "",
   },
 };
 
@@ -59,32 +59,32 @@ export const TASK_STATUS_META: Record<
   { label: string; badgeClass: string }
 > = {
   OPEN: {
-    label: "Open for Bids",
-    badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
+    label: "Open for bids",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--status-success)]",
   },
   ASSIGNED: {
-    label: "In Progress",
-    badgeClass: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20",
+    label: "In progress",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-primary)]",
   },
   DELIVERED: {
     label: "Delivered",
-    badgeClass: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--status-info)]",
   },
   ACCEPTED: {
     label: "Completed",
-    badgeClass: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/20",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--status-success)]",
   },
   DISPUTED: {
     label: "Disputed",
-    badgeClass: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--status-danger)]",
   },
   REFUNDED: {
     label: "Refunded",
-    badgeClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/20",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-secondary)]",
   },
   CANCELLED: {
     label: "Cancelled",
-    badgeClass: "bg-muted text-muted-foreground border-border",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-secondary)]",
   },
 };
 
@@ -93,20 +93,20 @@ export const BID_STATUS_META: Record<
   { label: string; badgeClass: string }
 > = {
   PENDING: {
-    label: "Pending Review",
-    badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20",
+    label: "Pending review",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--status-warning)]",
   },
   ACCEPTED: {
     label: "Accepted",
-    badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--status-success)]",
   },
   REJECTED: {
     label: "Declined",
-    badgeClass: "bg-muted text-muted-foreground border-border",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-secondary)]",
   },
   WITHDRAWN: {
     label: "Withdrawn",
-    badgeClass: "bg-muted text-muted-foreground border-border",
+    badgeClass: "border-[var(--border-hairline)] bg-[var(--bg-sunken)] text-[var(--text-secondary)]",
   },
 };
 

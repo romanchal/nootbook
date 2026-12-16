@@ -10,9 +10,6 @@ import {
   Scale,
   Coins,
   History,
-  ShieldCheck,
-  CheckCircle2,
-  ExternalLink,
 } from "lucide-react";
 import {
   ShadcnAdminLayout,
@@ -61,55 +58,13 @@ export function SuperAdminTabs({
   const openDisputesCount = disputes.filter((d) => d.status === "OPEN").length;
 
   const tabs: AdminTabItem[] = [
-    {
-      id: "OVERVIEW",
-      label: "Platform Overview",
-      icon: LayoutDashboard,
-      group: "CAMPUS",
-    },
-    {
-      id: "COLLEGES",
-      label: "Colleges & Tenants",
-      icon: Building2,
-      badge: colleges.length,
-      group: "CAMPUS",
-    },
-    {
-      id: "USERS",
-      label: "Global Users & Roles",
-      icon: Users,
-      badge: users.length,
-      group: "GOVERNANCE",
-    },
-    {
-      id: "REPORTS",
-      label: "Reports & Moderation",
-      icon: AlertTriangle,
-      badge: openReportsCount,
-      badgeColor: "destructive",
-      group: "GOVERNANCE",
-    },
-    {
-      id: "DISPUTES",
-      label: "Disputes & Escrow",
-      icon: Scale,
-      badge: openDisputesCount,
-      badgeColor: "warning",
-      group: "GOVERNANCE",
-    },
-    {
-      id: "FINANCE",
-      label: "Commission & Ledger",
-      icon: Coins,
-      group: "SYSTEM",
-    },
-    {
-      id: "AUDIT",
-      label: "System Audit Trail",
-      icon: History,
-      badge: logs.length,
-      group: "SYSTEM",
-    },
+    { id: "OVERVIEW", label: "Overview", icon: LayoutDashboard, group: "CAMPUS" },
+    { id: "COLLEGES", label: "Colleges", icon: Building2, badge: colleges.length, group: "CAMPUS" },
+    { id: "USERS", label: "Users and roles", icon: Users, badge: users.length, group: "GOVERNANCE" },
+    { id: "REPORTS", label: "Reports", icon: AlertTriangle, badge: openReportsCount, group: "GOVERNANCE" },
+    { id: "DISPUTES", label: "Disputes", icon: Scale, badge: openDisputesCount, group: "GOVERNANCE" },
+    { id: "FINANCE", label: "Commission", icon: Coins, group: "SYSTEM" },
+    { id: "AUDIT", label: "Audit log", icon: History, badge: logs.length, group: "SYSTEM" },
   ];
 
   return (
@@ -128,194 +83,124 @@ export function SuperAdminTabs({
         collegesCount: colleges.length,
       }}
     >
-      {/* ======================================================== */}
-      {/* 1. PLATFORM OVERVIEW DASHBOARD VIEW (3D Glossy Light-Blue) */}
-      {/* ======================================================== */}
       {activeTab === "OVERVIEW" && (
-        <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <div className="space-y-8">
+          <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-lg font-bold text-white tracking-wide">
-                Platform Super Console Overview
+              <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+                Platform overview
               </h2>
-              <p className="text-xs text-purple-300/80 font-medium">
-                Multi-college infrastructure, escrow audits, and system security
+              <p className="text-sm text-[var(--text-secondary)]">
+                Multi-college tenants, commission rules, and system audit records
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <Link
-                href="/admin/college"
-                className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2 text-xs font-bold text-white shadow-[0_0_15px_rgba(0,210,255,0.3)] hover:scale-[1.02] transition-all"
-              >
-                🏛️ Open PBCOE Campus Admin
-              </Link>
-            </div>
+            <Link
+              href="/admin/college"
+              className="btn-primary inline-flex items-center justify-center rounded-[var(--radius-inner)] px-4 py-2 text-sm font-semibold hover:bg-[var(--accent-hover)]"
+            >
+              Open college admin
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Left 7 Columns: Colleges & Commission Summary */}
-            <div className="lg:col-span-7 space-y-6">
-              {/* Colleges Registry Summary */}
-              <div className="glass-widget-3d p-6 relative">
-                <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                  <div>
-                    <h3 className="font-heading text-base font-bold text-white">
-                      Registered Campus Tenants
-                    </h3>
-                    <p className="text-xs text-slate-400">
-                      {colleges.length} active college institutions
-                    </p>
-                  </div>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_1fr]">
+            <div className="space-y-8">
+              <div>
+                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                  <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                    Registered campus tenants
+                  </h3>
                   <button
+                    type="button"
                     onClick={() => setActiveTab("COLLEGES")}
-                    className="text-xs font-bold text-cyan-400 hover:text-cyan-300 hover:underline"
+                    className="text-sm font-medium text-[var(--accent-primary)] hover:underline cursor-pointer"
                   >
-                    Manage Colleges →
+                    Manage colleges
                   </button>
                 </div>
-                <div className="pt-4 space-y-2.5">
+
+                <div className="divide-y divide-[var(--border-subtle)]">
                   {colleges.map((col) => (
-                    <div
-                      key={col.id}
-                      className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-3.5 hover:border-cyan-400/30 hover:bg-white/10 transition-all"
-                    >
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs text-white">
-                            {col.name}
-                          </span>
-                          <span className="glow-badge-cyan px-2 py-0.5 text-[10px] font-bold rounded-lg">
-                            {col.city}
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-slate-400">
-                          Slug: /{col.slug}
-                        </div>
+                    <div key={col.id} className="flex items-center justify-between py-3 text-sm">
+                      <div>
+                        <p className="font-semibold text-[var(--text-primary)]">{col.name}</p>
+                        <p className="text-xs text-[var(--text-secondary)]">
+                          {col.city} · /{col.slug}
+                        </p>
                       </div>
-                      <div className="text-right">
-                        <span className="text-xs font-bold text-cyan-400">
-                          {col._count.departments} Departments
-                        </span>
-                        <div className="text-[10px] text-slate-400">
-                          {col._count.users} Users
+                      <div className="text-right text-xs tabular-nums text-[var(--text-secondary)] shrink-0">
+                        <div className="font-semibold text-[var(--text-primary)]">
+                          {col._count.departments} departments
                         </div>
+                        <div>{col._count.users} users</div>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Commission Config Quick Glance */}
-              <div className="glass-widget-3d p-6 relative">
-                <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                  <div>
-                    <h3 className="font-heading text-base font-bold text-white">
-                      Marketplace Commission Parameters
-                    </h3>
-                    <p className="text-xs text-slate-400">
-                      Double-entry fee deductions on completed student tasks
-                    </p>
-                  </div>
+              <div>
+                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                  <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                    Commission parameters
+                  </h3>
                   <button
+                    type="button"
                     onClick={() => setActiveTab("FINANCE")}
-                    className="text-xs font-bold text-cyan-400 hover:text-cyan-300 hover:underline"
+                    className="text-sm font-medium text-[var(--accent-primary)] hover:underline cursor-pointer"
                   >
-                    Edit Commission →
+                    Edit commission
                   </button>
                 </div>
-                <div className="pt-4 grid grid-cols-2 gap-4">
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                    <span className="text-xs text-slate-400">Platform Commission</span>
-                    <div className="font-heading text-2xl font-extrabold text-cyan-400 mt-1">
-                      {commissionConfig.commissionBps / 100}%
-                    </div>
-                    <span className="text-[10px] text-slate-400">
-                      {commissionConfig.commissionBps} basis points
+
+                <div className="divide-y divide-[var(--border-subtle)]">
+                  <div className="property-row">
+                    <span className="text-[var(--text-secondary)]">Platform commission</span>
+                    <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                      {commissionConfig.commissionBps / 100}% ({commissionConfig.commissionBps} bps)
                     </span>
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                    <span className="text-xs text-slate-400">Fixed Platform Fee</span>
-                    <div className="font-heading text-2xl font-extrabold text-white mt-1">
-                      ₹{(commissionConfig.fixedFeePaise / 100).toFixed(2)}
-                    </div>
-                    <span className="text-[10px] text-slate-400">
-                      per completed escrow task
+                  <div className="property-row">
+                    <span className="text-[var(--text-secondary)]">Fixed platform fee</span>
+                    <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                      ₹{(commissionConfig.fixedFeePaise / 100).toFixed(2)} per completed task
                     </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Right 5 Columns: Global Activity & Security */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="glass-widget-3d p-6 relative">
-                <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                  <div>
-                    <h3 className="font-heading text-base font-bold text-white">
-                      System Audit Stream
-                    </h3>
-                    <p className="text-xs text-slate-400">Latest platform-wide actions</p>
-                  </div>
-                  <button
-                    onClick={() => setActiveTab("AUDIT")}
-                    className="text-xs font-bold text-cyan-400 hover:text-cyan-300 hover:underline"
-                  >
-                    View All →
-                  </button>
-                </div>
-                <div className="pt-4">
-                  <AuditLogViewer logs={logs.slice(0, 5)} />
-                </div>
+            <div>
+              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                  System audit stream
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("AUDIT")}
+                  className="text-sm font-medium text-[var(--accent-primary)] hover:underline cursor-pointer"
+                >
+                  View all
+                </button>
+              </div>
+              <div className="pt-3">
+                <AuditLogViewer logs={logs.slice(0, 5)} />
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* 2. COLLEGES & TENANTS VIEW                                */}
-      {/* ======================================================== */}
-      {activeTab === "COLLEGES" && (
-        <CollegesManager colleges={colleges} />
-      )}
-
-      {/* ======================================================== */}
-      {/* 3. GLOBAL USERS & ROLES VIEW                             */}
-      {/* ======================================================== */}
-      {activeTab === "USERS" && (
-        <UsersManager users={users} isSuperAdmin={true} />
-      )}
-
-      {/* ======================================================== */}
-      {/* 4. REPORTS & CONTENT MODERATION VIEW                     */}
-      {/* ======================================================== */}
-      {activeTab === "REPORTS" && (
-        <ReportsList reports={reports} />
-      )}
-
-      {/* ======================================================== */}
-      {/* 5. DISPUTES & ESCROW SETTLEMENT VIEW                     */}
-      {/* ======================================================== */}
-      {activeTab === "DISPUTES" && (
-        <DisputesManager disputes={disputes} />
-      )}
-
-      {/* ======================================================== */}
-      {/* 6. COMMISSION & FINANCIAL LEDGER VIEW                    */}
-      {/* ======================================================== */}
+      {activeTab === "COLLEGES" && <CollegesManager colleges={colleges} />}
+      {activeTab === "USERS" && <UsersManager users={users} isSuperAdmin={true} />}
+      {activeTab === "REPORTS" && <ReportsList reports={reports} />}
+      {activeTab === "DISPUTES" && <DisputesManager disputes={disputes} />}
       {activeTab === "FINANCE" && (
         <CommissionManager
           initialBps={commissionConfig.commissionBps}
           initialFixedPaise={commissionConfig.fixedFeePaise}
         />
       )}
-
-      {/* ======================================================== */}
-      {/* 7. IMMUTABLE PLATFORM AUDIT LOG VIEW                     */}
-      {/* ======================================================== */}
-      {activeTab === "AUDIT" && (
-        <AuditLogViewer logs={logs} />
-      )}
+      {activeTab === "AUDIT" && <AuditLogViewer logs={logs} />}
     </ShadcnAdminLayout>
   );
 }

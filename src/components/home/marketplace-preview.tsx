@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Briefcase, ArrowRight, ShieldCheck, CheckCircle2, Clock } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 interface MarketplaceTask {
   id: string;
@@ -10,125 +10,140 @@ interface MarketplaceTask {
   bounty: string;
   category: string;
   timeRemaining: string;
-  status: "OPEN" | "IN_PROGRESS";
 }
+
+const LIFECYCLE_STEPS = [
+  {
+    step: "1. Post request",
+    detail: "Set category, deadline, and budget",
+  },
+  {
+    step: "2. Compare bids",
+    detail: "Review proposals from verified peers",
+  },
+  {
+    step: "3. Lock escrow",
+    detail: "Funds hold safely before work starts",
+  },
+  {
+    step: "4. Verify & release",
+    detail: "Approve deliverable to settle payout",
+  },
+];
 
 const SAMPLE_TASKS: MarketplaceTask[] = [
   {
     id: "task-1",
-    title: "Data Structures Lab Record & Heap Sort Analysis Report",
+    title: "Data Structures lab record & Heap Sort analysis report",
     department: "Artificial Intelligence (AI)",
     bounty: "₹180",
-    category: "Lab Record",
+    category: "Lab record",
     timeRemaining: "1 day left",
-    status: "OPEN",
   },
   {
     id: "task-2",
-    title: "OS Process Synchronization & Dining Philosophers Seminar PPT",
+    title: "OS process synchronization & Dining Philosophers seminar PPT",
     department: "Computer Science (CSE)",
     bounty: "₹250",
     category: "Seminar PPT",
     timeRemaining: "3 days left",
-    status: "OPEN",
   },
   {
     id: "task-3",
-    title: "Applied Mathematics III Differential Equations Unit 2 Notes",
+    title: "Applied Mathematics III differential equations Unit 2 notes",
     department: "AI & Common Core",
     bounty: "₹200",
-    category: "Topper Notes",
+    category: "Study notes",
     timeRemaining: "Completed",
-    status: "IN_PROGRESS",
   },
 ];
 
 export function MarketplacePreview() {
   return (
-    <section id="marketplace" className="py-16 md:py-24 bg-slate-50/60 dark:bg-slate-950/60 border-b border-slate-100 dark:border-slate-800">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950 px-3 py-1 text-xs font-bold text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-              <Briefcase className="h-3.5 w-3.5" />
-              <span>Campus Peer Assistance</span>
-            </div>
-            <h2 className="font-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Student Peer Task Marketplace
+    <section
+      id="marketplace"
+      className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-[var(--section-py-normal)]"
+    >
+      <div className="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-2xl space-y-2">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+              Student peer task marketplace
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Collaborate with fellow PBCOE students on lab formatting, seminar presentations, code debugging, and study notes. Every bounty is safely secured in double-entry escrow until satisfaction.
+            <p className="max-w-[65ch] text-sm text-[var(--text-secondary)] leading-relaxed [text-wrap:pretty]">
+              Collaborate with fellow PBCOE students on lab formatting, seminar presentations, diagram drafting, and study notes — with every bounty protected by escrow.
             </p>
           </div>
 
-          <Link
-            href="/tasks"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-all"
-          >
-            <span>Explore All Campus Tasks</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              href="/tasks/new"
+              className="inline-flex items-center justify-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-active)]"
+            >
+              Post a task
+            </Link>
+            <Link
+              href="/tasks"
+              className="btn-primary inline-flex items-center gap-2 rounded-[var(--radius-inner)] px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)]"
+            >
+              <span>Explore campus tasks</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
 
-        {/* Task Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* 4-Step Task Lifecycle Strip */}
+        <div className="mb-8 inline-metric-strip md:grid-cols-4">
+          {LIFECYCLE_STEPS.map((item) => (
+            <div key={item.step} className="metric-cell">
+              <span className="text-sm font-semibold text-[var(--text-primary)]">
+                {item.step}
+              </span>
+              <span className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                {item.detail}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {SAMPLE_TASKS.map((task) => (
-            <div
+            <article
               key={task.id}
-              className="flex flex-col justify-between rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs hover:border-blue-400 hover:shadow-md transition-all"
+              className="atelier-card flex flex-col justify-between p-6 transition-colors hover:bg-[var(--bg-surface-active)]"
             >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="rounded-md bg-blue-50 dark:bg-blue-950 px-2.5 py-0.5 text-[10px] font-bold text-blue-700 dark:text-blue-300">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-[var(--text-secondary)]">
                     {task.category}
                   </span>
-                  <span className="text-sm font-extrabold text-emerald-600">
+                  <span className="text-base font-semibold tabular-nums text-[var(--text-primary)]">
                     {task.bounty}
                   </span>
                 </div>
 
-                <h3 className="font-heading text-base font-bold text-slate-900 dark:text-white mb-2">
+                <h3 className="text-lg font-semibold text-[var(--text-primary)]">
                   {task.title}
                 </h3>
 
-                <p className="text-xs text-slate-500 mb-4">{task.department}</p>
+                <p className="text-sm text-[var(--text-secondary)]">{task.department}</p>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                <span className="flex items-center gap-1 text-slate-400 text-[11px]">
-                  <Clock className="h-3 w-3" />
+              <div className="mt-6 flex items-center justify-between border-t border-[var(--border-subtle)] pt-4 text-sm">
+                <span className="text-xs tabular-nums text-[var(--text-secondary)]">
                   {task.timeRemaining}
                 </span>
 
                 <Link
                   href="/tasks"
-                  className="font-bold text-blue-600 hover:underline inline-flex items-center gap-1"
+                  className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
                 >
-                  <span>View Details</span>
-                  <ArrowRight className="h-3 w-3" />
+                  <span>View details</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
-            </div>
+            </article>
           ))}
-        </div>
-
-        {/* Escrow Guarantee Banner */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/80 p-4 sm:p-6 text-xs text-blue-900 dark:text-blue-100">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="h-6 w-6 text-blue-600 shrink-0" />
-            <div>
-              <strong className="font-bold block text-sm">Escrow Protection Guarantee</strong>
-              <span>
-                Task rewards are held securely in a paise-level balance until the requester verifies the solution. Zero financial fraud, zero delayed disputes.
-              </span>
-            </div>
-          </div>
-          <Link
-            href="/tasks/create"
-            className="rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 font-bold text-white shrink-0 transition-colors"
-          >
-            + Post a Task Request
-          </Link>
         </div>
       </div>
     </section>

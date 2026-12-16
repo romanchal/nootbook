@@ -27,7 +27,7 @@ export default async function ClassAdminPage() {
   ]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background ambient-mesh pb-20 md:pb-12">
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-20 lg:pb-12">
       <AppNavbar
         user={{
           id: user.id,
@@ -39,69 +39,54 @@ export default async function ClassAdminPage() {
         }}
       />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 sm:px-6 py-6 sm:py-8">
-        {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Link href="/dashboard" className="hover:text-foreground transition-colors">
+      <main className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-8 px-4 py-8 sm:px-6">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+          <Link href="/dashboard" className="hover:text-[var(--text-primary)]">
             Dashboard
           </Link>
-          <span>/</span>
-          <span className="text-foreground font-semibold">Class Admin Console</span>
+          <span className="text-[var(--text-muted)]">/</span>
+          <span className="font-semibold text-[var(--text-primary)]">Class moderation</span>
         </nav>
 
-        {/* Header Hero Banner */}
-        <div className="relative overflow-hidden rounded-3xl border border-amber-500/20 bg-gradient-to-br from-card via-card to-amber-500/5 p-6 shadow-sm">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="rounded-lg bg-amber-500/10 px-2.5 py-0.5 text-xs font-bold text-amber-700 dark:text-amber-300 border border-amber-500/20">
-                Class Moderator
-              </span>
-              <span className="text-xs text-muted-foreground">{user.college?.name}</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              Class Moderation & Verification
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-xl">
-              Inspect student uploaded exam papers, approve verified notes, resolve student content flags, and review audit records.
-            </p>
-          </div>
-        </div>
+        <section className="space-y-1.5 border-b border-[var(--border-hairline)] pb-6">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+            Class moderation and verification
+          </h1>
+          <p className="max-w-[65ch] text-sm text-[var(--text-secondary)] [text-wrap:pretty]">
+            {user.college?.name || "Campus"}: inspect student uploads, approve verified notes, resolve content flags, and review audit records.
+          </p>
+        </section>
 
-        {/* Metrics Row */}
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-              Pending Approvals
-            </span>
-            <p className="mt-1 text-3xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">
+        {/* Inline 3-Cell Metric Strip */}
+        <section aria-label="Moderation counts" className="inline-metric-strip">
+          <div className="metric-cell">
+            <span className="text-xs text-[var(--text-secondary)]">Pending approvals</span>
+            <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
               {counts.pending}
-            </p>
-            <span className="text-xs text-muted-foreground">Awaiting your verification</span>
+            </span>
+            <span className="text-xs text-[var(--text-secondary)]">Awaiting verification</span>
           </div>
 
-          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-              Approved Resources
-            </span>
-            <p className="mt-1 text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">
+          <div className="metric-cell">
+            <span className="text-xs text-[var(--text-secondary)]">Approved resources</span>
+            <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
               {counts.approved}
-            </p>
-            <span className="text-xs text-muted-foreground">Live in college library</span>
-          </div>
-
-          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-              Rejected Submissions
             </span>
-            <p className="mt-1 text-3xl font-extrabold text-muted-foreground font-mono">
-              {counts.rejected}
-            </p>
-            <span className="text-xs text-muted-foreground">Returned with feedback</span>
+            <span className="text-xs text-[var(--text-secondary)]">Live in college library</span>
           </div>
-        </div>
 
-        {/* Tabs */}
-        <ClassAdminTabs queue={queue} reports={reports} logs={logs} />
+          <div className="metric-cell">
+            <span className="text-xs text-[var(--text-secondary)]">Rejected submissions</span>
+            <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
+              {counts.rejected}
+            </span>
+            <span className="text-xs text-[var(--text-secondary)]">Returned with feedback</span>
+          </div>
+        </section>
+
+        <section className="atelier-card p-6">
+          <ClassAdminTabs queue={queue} reports={reports} logs={logs} />
+        </section>
       </main>
     </div>
   );

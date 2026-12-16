@@ -8,7 +8,7 @@ export function BackToTop() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setVisible(window.scrollY > 300);
+      setVisible(window.scrollY > 360);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -26,11 +26,12 @@ export function BackToTop() {
 
   return (
     <button
+      type="button"
       onClick={scrollToTop}
       aria-label="Back to top of page"
-      className="fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700 hover:scale-110 active:scale-95 transition-all cursor-pointer animate-in fade-in slide-in-from-bottom-4 duration-200"
+      className="fixed bottom-6 right-6 z-40 flex h-10 w-10 items-center justify-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[var(--shadow-elevated)] transition-colors hover:bg-[var(--bg-surface-active)] cursor-pointer"
     >
-      <ArrowUp className="h-5 w-5" />
+      <ArrowUp className="h-4 w-4" />
     </button>
   );
 }

@@ -24,7 +24,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   if (!collegeId) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <AppNavbar
           user={{
             id: user.id,
@@ -36,7 +36,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           }}
         />
         <main className="mx-auto max-w-4xl px-4 py-12 text-center">
-          <p className="text-sm text-destructive">No college profile is associated with your account.</p>
+          <p className="text-sm text-[var(--status-danger)]">
+            No college profile is associated with your account.
+          </p>
         </main>
       </div>
     );
@@ -62,7 +64,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   ]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background ambient-mesh pb-20 md:pb-12">
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-20 lg:pb-12">
       <AppNavbar
         user={{
           id: user.id,
@@ -74,48 +76,37 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         }}
       />
 
-      <main className="mx-auto w-full max-w-5xl px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Link href="/dashboard" className="hover:text-foreground transition-colors">
+      <main className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-8 px-4 py-8 sm:px-6">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+          <Link href="/dashboard" className="hover:text-[var(--text-primary)]">
             Dashboard
           </Link>
-          <span>/</span>
-          <Link href="/library" className="hover:text-foreground transition-colors">
+          <span className="text-[var(--text-muted)]">/</span>
+          <Link href="/library" className="hover:text-[var(--text-primary)]">
             Library
           </Link>
-          <span>/</span>
-          <span className="text-foreground font-semibold">Instant Search</span>
+          <span className="text-[var(--text-muted)]">/</span>
+          <span className="font-semibold text-[var(--text-primary)]">Search</span>
         </nav>
 
-        {/* Page Heading Banner */}
-        <div className="relative overflow-hidden rounded-3xl border border-amber-500/20 bg-gradient-to-br from-card via-card to-amber-500/5 p-6 shadow-sm">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/20 mb-2">
-                <span>⚡</span>
-                <span>Sub-Second Campus Search</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                Academic Search
-              </h1>
-              <p className="mt-1 text-xs sm:text-sm text-muted-foreground max-w-lg">
-                Instantly query past papers, handwritten notes, and practical manuals across all departments.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 pt-2 sm:pt-0">
-              <Link
-                href="/library/bookmarks"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors shadow-2xs"
-              >
-                <span>🔖 Saved Bookmarks</span>
-              </Link>
-            </div>
+        <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[var(--border-hairline)] pb-6">
+          <div className="space-y-1.5">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
+              Academic resource search
+            </h1>
+            <p className="max-w-[65ch] text-sm text-[var(--text-secondary)] [text-wrap:pretty]">
+              Query past exam papers, lecture notes, and practical manuals across departments and semesters.
+            </p>
           </div>
-        </div>
 
-        {/* Search Interface */}
+          <Link
+            href="/library/bookmarks"
+            className="inline-flex items-center justify-center rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-active)] shrink-0"
+          >
+            Saved bookmarks
+          </Link>
+        </section>
+
         <SearchInterface
           initialQuery={q}
           initialDept={deptCode}

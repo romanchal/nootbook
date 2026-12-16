@@ -171,3 +171,97 @@ export async function recordResourceDownload(collegeId: string, resourceId: stri
     },
   });
 }
+
+/**
+ * Hermes academic hierarchy: Year -> Semester -> Stage -> SubjectOffering.
+ * Falls back safely to an empty array if hierarchy tables have not been migrated or seeded yet.
+ */
+export async function getDepartmentYearsHierarchy(collegeId: string, deptCode: string) {
+  try {
+    const department = await db.department.findFirst({
+      where: { collegeId, code: deptCode.toUpperCase() },
+      select: { id: true },
+    });
+    if (!department) return [];
+
+    return await db.year.findMany({
+      where: { collegeId, departmentId: department.id, archivedAt: null },
+      orderBy: { number: "asc" },
+      include: {
+        semesters: {
+          orderBy: { number: "asc" },
+          include: {
+            stages: {
+              orderBy: { sequence: "asc" },
+              include: {
+                _count: {
+                  select: {
+                    subjectOfferings: true,
+                    resources: { where: { status: "APPROVED" } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Returns Hermes Stage records (Term 1, Term 2, Semester Exam) for a given absolute semester (1..8).
+ */
+export async function getSemesterStages(
+  collegeId: string,
+  deptCode: string,
+  absoluteSemester: number,
+) {
+  try {
+    const department = await db.department.findFirst({
+      where: { collegeId, code: deptCode.toUpperCase() },
+      select: { id: true },
+    });
+    if (!department) return [];
+
+    const yearNumber = Math.ceil(absoluteSemester / 2);
+    const semesterInYear = ((absoluteSemester - 1) % 2) + 1;
+
+    const year = await db.year.findFirst({
+      where: {
+        collegeId,
+        departmentId: department.id,
+        number: yearNumber,
+        archivedAt: null,
+      },
+      include: {
+        semesters: {
+          where: { number: semesterInYear },
+          include: {
+            stages: {
+              orderBy: { sequence: "asc" },
+              include: {
+                subjectOfferings: {
+                  include: {
+                    subject: { select: { id: true, name: true, code: true } },
+                  },
+                },
+                _count: {
+                  select: {
+                    resources: { where: { status: "APPROVED" } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return year?.semesters[0]?.stages ?? [];
+  } catch {
+    return [];
+  }
+}

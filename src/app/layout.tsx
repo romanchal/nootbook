@@ -1,22 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import "../../tokens.css";
 import "./globals.css";
-
-// Configure Plus Jakarta Sans for headings
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
-
-// Configure Inter for body text
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Nootbook — Academic Library & Exam Paper Hub for PBCOE Autonomous",
@@ -33,7 +17,7 @@ export const metadata: Metadata = {
     "Student Task Marketplace",
     "Nootbook",
   ],
-  authors: [{ name: "PBCOE Student Community & Antigravity" }],
+  authors: [{ name: "PBCOE Student Community" }],
   creator: "PBCOE Autonomous Campus",
   publisher: "Nootbook Academic Network",
   openGraph: {
@@ -58,7 +42,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1d4ed8",
   width: "device-width",
   initialScale: 1,
 };
@@ -69,12 +52,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${plusJakartaSans.variable} ${inter.variable} scroll-smooth antialiased`}
-      suppressHydrationWarning
-    >
-      <body className="min-h-full flex flex-col font-sans bg-white text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+    <html lang="en" className="scroll-smooth antialiased" suppressHydrationWarning>
+      <body className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-[var(--accent-subtle)] selection:text-[var(--text-primary)]">
         {children}
       </body>
     </html>
