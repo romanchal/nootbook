@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Menu, X, ChevronDown, ArrowUpRight } from "lucide-react";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 /**
  * Sticky Top Navigation Bar
@@ -56,8 +57,12 @@ export function FixedNavbar() {
   const navLinks = [
     { href: "#branches", label: "Branches" },
     { href: "#papers", label: "Papers" },
-    { href: "#marketplace", label: "Marketplace" },
-    { href: "#wallet", label: "Wallet" },
+    ...(isMarketplaceWalletEnabled
+      ? [
+          { href: "#marketplace", label: "Marketplace" },
+          { href: "#wallet", label: "Wallet" },
+        ]
+      : []),
     { href: "#faqs", label: "FAQs" },
   ];
 

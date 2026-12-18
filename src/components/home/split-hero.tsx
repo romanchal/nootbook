@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Search, ArrowRight, Download, FileText } from "lucide-react";
 import { ExamPaperModalTrigger } from "@/features/library/exam-paper-modal";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 /**
  * Split Hero Section
@@ -41,7 +42,9 @@ export function SplitHero() {
             </h1>
 
             <p className="max-w-[58ch] text-base text-[var(--text-secondary)] leading-relaxed [text-wrap:pretty]">
-              Branch-wise curricula, verified Term I &amp; II question papers mapped to Bloom&apos;s Taxonomy, and an escrow-backed student task marketplace.
+              {isMarketplaceWalletEnabled
+                ? "Branch-wise curricula, verified Term I & II question papers mapped to Bloom's Taxonomy, and an escrow-backed student task marketplace."
+                : "Branch-wise curricula, verified Term I & II question papers mapped to Bloom's Taxonomy, and printable academic sheets."}
             </p>
 
             {/* Instant Paper Search */}

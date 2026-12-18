@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireAppUser } from "@/features/auth/guards";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 import { getStudentPostedTasks } from "@/features/tasks/queries";
 import { AppNavbar } from "@/components/layout/app-navbar";
 import { MyTasksClient } from "@/features/tasks/my-tasks-client";
@@ -7,6 +9,10 @@ import { MyTasksClient } from "@/features/tasks/my-tasks-client";
 export const dynamic = "force-dynamic";
 
 export default async function MyTasksPage() {
+  if (!isMarketplaceWalletEnabled) {
+    redirect("/dashboard");
+  }
+
   const user = await requireAppUser();
   const collegeId = user.collegeId;
 

@@ -20,6 +20,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { signOut } from "@/features/auth/actions";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 export interface DashboardActivityItem {
   id: string;
@@ -61,6 +62,7 @@ interface DashboardWorkspaceProps {
     myTasksCount: number;
     bookmarksCount: number;
     verifiedResourcesCount: number;
+    activeBranchesCount?: number;
   };
   activities: DashboardActivityItem[];
   items: DashboardTableItem[];
@@ -95,13 +97,21 @@ export function DashboardWorkspace({
   const navItems = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard, active: true },
     { href: "/library", label: "Academic library", icon: BookOpen, active: false },
-    { href: "/tasks", label: "Marketplace", icon: Briefcase, active: false },
-    { href: "/tasks/my", label: "My tasks", icon: ClipboardList, active: false },
-    { href: "/wallet", label: "Wallet & ledger", icon: Wallet, active: false },
-    { href: "/library/bookmarks", label: "Bookmarks", icon: Bookmark, active: false },
-    ...(user.canEarner
-      ? [{ href: "/earner", label: "Earner", icon: Zap, active: false }]
-      : []),
+    ...(isMarketplaceWalletEnabled
+      ? [
+          { href: "/tasks", label: "Marketplace", icon: Briefcase, active: false },
+          { href: "/tasks/my", label: "My tasks", icon: ClipboardList, active: false },
+          { href: "/wallet", label: "Wallet & ledger", icon: Wallet, active: false },
+          { href: "/library/bookmarks", label: "Bookmarks", icon: Bookmark, active: false },
+          ...(user.canEarner
+            ? [{ href: "/earner", label: "Earner", icon: Zap, active: false }]
+            : []),
+        ]
+      : [
+          { href: "/library/search", label: "Search papers", icon: Search, active: false },
+          { href: "/library/upload", label: "Upload paper", icon: Plus, active: false },
+          { href: "/library/bookmarks", label: "Bookmarks", icon: Bookmark, active: false },
+        ]),
     ...(user.canClassAdmin
       ? [{ href: "/admin/class", label: "Class moderation", icon: ShieldCheck, active: false }]
       : []),
@@ -207,22 +217,30 @@ export function DashboardWorkspace({
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1.5 min-w-[240px] focus-within:border-[var(--border-focus)]">
               <Search className="h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter resources or tasks..."
-                aria-label="Filter resources or tasks"
-                className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
-              />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={
+                    isMarketplaceWalletEnabled
+                      ? "Filter resources or tasks..."
+                      : "Filter library resources..."
+                  }
+                  aria-label={
+                    isMarketplaceWalletEnabled
+                      ? "Filter resources or tasks"
+                      : "Filter library resources"
+                  }
+                  className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                />
             </div>
 
             <Link
-              href="/tasks/new"
+              href={isMarketplaceWalletEnabled ? "/tasks/new" : "/library/upload"}
               className="btn-primary inline-flex items-center gap-1.5 rounded-[var(--radius-inner)] px-4 py-2 text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)] shrink-0"
             >
               <Plus className="h-4 w-4" />
-              <span>Post task</span>
+              <span>{isMarketplaceWalletEnabled ? "Post task" : "Upload paper"}</span>
             </Link>
           </div>
         </header>
@@ -253,44 +271,81 @@ export function DashboardWorkspace({
               </div>
 
               {/* 3-Column Hairline Metric Strip (No Box-in-a-Box) */}
-              <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                <Link
-                  href="/wallet"
-                  className="flex flex-col gap-1 py-4 transition-colors hover:bg-[var(--bg-surface-active)] sm:pr-4"
-                >
-                  <span className="text-xs text-[var(--text-secondary)]">Available balance</span>
-                  <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
-                    {metrics.availableBalance}
-                  </span>
-                  <span className="text-xs text-[var(--text-secondary)]">Double-entry wallet</span>
-                </Link>
+              {isMarketplaceWalletEnabled ? (
+                <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                  <Link
+                    href="/wallet"
+                    className="flex flex-col gap-1 py-4 transition-colors hover:bg-[var(--bg-surface-active)] sm:pr-4"
+                  >
+                    <span className="text-xs text-[var(--text-secondary)]">Available balance</span>
+                    <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
+                      {metrics.availableBalance}
+                    </span>
+                    <span className="text-xs text-[var(--text-secondary)]">Double-entry wallet</span>
+                  </Link>
 
-                <Link
-                  href="/tasks/my"
-                  className="flex flex-col gap-1 py-4 transition-colors hover:bg-[var(--bg-surface-active)] sm:px-4"
-                >
-                  <span className="text-xs text-[var(--text-secondary)]">Pending escrow</span>
-                  <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
-                    {metrics.pendingEscrow}
-                  </span>
-                  <span className="text-xs tabular-nums text-[var(--text-secondary)]">
-                    {metrics.myTasksCount} posted {metrics.myTasksCount === 1 ? "task" : "tasks"}
-                  </span>
-                </Link>
+                  <Link
+                    href="/tasks/my"
+                    className="flex flex-col gap-1 py-4 transition-colors hover:bg-[var(--bg-surface-active)] sm:px-4"
+                  >
+                    <span className="text-xs text-[var(--text-secondary)]">Pending escrow</span>
+                    <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
+                      {metrics.pendingEscrow}
+                    </span>
+                    <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+                      {metrics.myTasksCount} posted {metrics.myTasksCount === 1 ? "task" : "tasks"}
+                    </span>
+                  </Link>
 
-                <Link
-                  href="/library/bookmarks"
-                  className="flex flex-col gap-1 py-4 transition-colors hover:bg-[var(--bg-surface-active)] sm:pl-4"
-                >
-                  <span className="text-xs text-[var(--text-secondary)]">Saved bookmarks</span>
-                  <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
-                    {metrics.bookmarksCount}
-                  </span>
-                  <span className="text-xs tabular-nums text-[var(--text-secondary)]">
-                    {metrics.verifiedResourcesCount} verified papers
-                  </span>
-                </Link>
-              </div>
+                  <Link
+                    href="/library/bookmarks"
+                    className="flex flex-col gap-1 py-4 transition-colors hover:bg-[var(--bg-surface-active)] sm:pl-4"
+                  >
+                    <span className="text-xs text-[var(--text-secondary)]">Saved bookmarks</span>
+                    <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
+                      {metrics.bookmarksCount}
+                    </span>
+                    <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+                      {metrics.verifiedResourcesCount} verified papers
+                    </span>
+                  </Link>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                  <Link
+                    href="/library"
+                    className="flex flex-col gap-1 py-4 transition-colors hover:bg-[var(--bg-surface-active)] sm:pr-4"
+                  >
+                    <span className="text-xs text-[var(--text-secondary)]">Verified papers</span>
+                    <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
+                      {metrics.verifiedResourcesCount}
+                    </span>
+                    <span className="text-xs text-[var(--text-secondary)]">Approved archive</span>
+                  </Link>
+
+                  <Link
+                    href="/library/bookmarks"
+                    className="flex flex-col gap-1 py-4 transition-colors hover:bg-[var(--bg-surface-active)] sm:px-4"
+                  >
+                    <span className="text-xs text-[var(--text-secondary)]">Saved bookmarks</span>
+                    <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
+                      {metrics.bookmarksCount}
+                    </span>
+                    <span className="text-xs text-[var(--text-secondary)]">Personal study list</span>
+                  </Link>
+
+                  <Link
+                    href="/library"
+                    className="flex flex-col gap-1 py-4 transition-colors hover:bg-[var(--bg-surface-active)] sm:pl-4"
+                  >
+                    <span className="text-xs text-[var(--text-secondary)]">Active branches</span>
+                    <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
+                      {metrics.activeBranchesCount ?? 1}
+                    </span>
+                    <span className="text-xs text-[var(--text-secondary)]">Department syllabi</span>
+                  </Link>
+                </div>
+              )}
 
               {/* Quick Workspace Links */}
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
@@ -306,18 +361,29 @@ export function DashboardWorkspace({
                 >
                   Upload resource
                 </Link>
-                <Link
-                  href="/tasks"
-                  className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors"
-                >
-                  Browse marketplace
-                </Link>
-                <Link
-                  href="/wallet"
-                  className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors"
-                >
-                  Ledger history
-                </Link>
+                {isMarketplaceWalletEnabled ? (
+                  <>
+                    <Link
+                      href="/tasks"
+                      className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors"
+                    >
+                      Browse marketplace
+                    </Link>
+                    <Link
+                      href="/wallet"
+                      className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors"
+                    >
+                      Ledger history
+                    </Link>
+                  </>
+                ) : (
+                  <Link
+                    href="/library/bookmarks"
+                    className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors"
+                  >
+                    Saved bookmarks
+                  </Link>
+                )}
               </div>
             </article>
 
@@ -328,7 +394,7 @@ export function DashboardWorkspace({
                   Recent activity
                 </h2>
                 <Link
-                  href="/wallet"
+                  href={isMarketplaceWalletEnabled ? "/wallet" : "/library"}
                   className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
                 >
                   View all
@@ -377,35 +443,39 @@ export function DashboardWorkspace({
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] px-6 py-4">
               <div>
                 <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
-                  Campus resources and tasks
+                  {isMarketplaceWalletEnabled
+                    ? "Campus resources and tasks"
+                    : "Campus library resources"}
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)]">
                   Select a row to inspect details or jump directly to the record
                 </p>
               </div>
 
-              <div className="flex items-center gap-1.5 text-xs">
-                {(
-                  [
-                    { id: "ALL", label: "All" },
-                    { id: "LIBRARY", label: "Library" },
-                    { id: "TASK", label: "Tasks" },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setKindFilter(tab.id)}
-                    className={`rounded-[var(--radius-inner)] px-3 py-1.5 font-medium transition-colors cursor-pointer ${
-                      kindFilter === tab.id
-                        ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
-                        : "border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+              {isMarketplaceWalletEnabled && (
+                <div className="flex items-center gap-1.5 text-xs">
+                  {(
+                    [
+                      { id: "ALL", label: "All" },
+                      { id: "LIBRARY", label: "Library" },
+                      { id: "TASK", label: "Tasks" },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setKindFilter(tab.id)}
+                      className={`rounded-[var(--radius-inner)] px-3 py-1.5 font-medium transition-colors cursor-pointer ${
+                        kindFilter === tab.id
+                          ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
+                          : "border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {filteredItems.length === 0 ? (
@@ -496,13 +566,22 @@ export function DashboardWorkspace({
         aria-label="Mobile navigation"
         className="md:hidden fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]"
       >
-        {[
-          { href: "/dashboard", label: "Overview", icon: LayoutDashboard, active: true },
-          { href: "/library", label: "Library", icon: BookOpen, active: false },
-          { href: "/tasks/new", label: "Post", icon: Plus, active: false },
-          { href: "/tasks/my", label: "Tasks", icon: ClipboardList, active: false },
-          { href: "/wallet", label: "Wallet", icon: Wallet, active: false },
-        ].map((item) => {
+        {(isMarketplaceWalletEnabled
+          ? [
+              { href: "/dashboard", label: "Overview", icon: LayoutDashboard, active: true },
+              { href: "/library", label: "Library", icon: BookOpen, active: false },
+              { href: "/tasks/new", label: "Post", icon: Plus, active: false },
+              { href: "/tasks/my", label: "Tasks", icon: ClipboardList, active: false },
+              { href: "/wallet", label: "Wallet", icon: Wallet, active: false },
+            ]
+          : [
+              { href: "/dashboard", label: "Overview", icon: LayoutDashboard, active: true },
+              { href: "/library", label: "Library", icon: BookOpen, active: false },
+              { href: "/library/upload", label: "Upload", icon: Plus, active: false },
+              { href: "/library/search", label: "Search", icon: Search, active: false },
+              { href: "/library/bookmarks", label: "Saved", icon: Bookmark, active: false },
+            ]
+        ).map((item) => {
           const Icon = item.icon;
           return (
             <Link

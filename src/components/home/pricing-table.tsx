@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 interface PricingTier {
   name: string;
@@ -17,7 +18,7 @@ interface PricingTier {
   secondaryLink?: string;
 }
 
-const TIERS: PricingTier[] = [
+const ALL_TIERS: PricingTier[] = [
   {
     name: "Student library",
     subtitle: "Free forever",
@@ -58,13 +59,13 @@ const TIERS: PricingTier[] = [
     price: "Institutional",
     period: "faculty and platform admins",
     description:
-      "Separate consoles for branch moderation, verified exam paper publishing, and ledger audits.",
+      "Separate consoles for branch moderation, verified exam paper publishing, and repository governance.",
     isPrimary: false,
     features: [
       "Branch activation control across all 8 departments",
       "Verify and approve student submissions and term papers",
       "Role assignment (CLASS_ADMIN, COLLEGE_ADMIN, SUPER_ADMIN)",
-      "Double-entry ledger integrity and audit logs",
+      "Repository moderation and audit logs",
     ],
     ctaText: "College admin console",
     ctaLink: "/admin/college",
@@ -74,6 +75,10 @@ const TIERS: PricingTier[] = [
 ];
 
 export function PricingTable() {
+  const tiers = isMarketplaceWalletEnabled
+    ? ALL_TIERS
+    : ALL_TIERS.filter((tier) => tier.name !== "Student earner");
+
   return (
     <section
       id="pricing"
@@ -89,8 +94,12 @@ export function PricingTable() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {TIERS.map((tier) => (
+        <div
+          className={`grid grid-cols-1 gap-6 ${
+            tiers.length === 2 ? "mx-auto max-w-4xl lg:grid-cols-2" : "lg:grid-cols-3"
+          }`}
+        >
+          {tiers.map((tier) => (
             <article
               key={tier.name}
               className="atelier-card flex min-w-0 flex-col justify-between p-6 sm:p-8"

@@ -7,6 +7,7 @@ import { signInWithPassword, signUpWithPassword } from "@/features/auth/actions"
 import { createClient } from "@/lib/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 export function InteractiveNootbookLogin() {
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
@@ -153,7 +154,9 @@ export function InteractiveNootbookLogin() {
             </h1>
 
             <p className="max-w-[65ch] text-base text-[var(--text-secondary)] leading-relaxed [text-wrap:pretty]">
-              Sign in with your college email or Google account to access department syllabi, verified Term I &amp; II question papers, and the escrow-backed peer task marketplace.
+              {isMarketplaceWalletEnabled
+                ? "Sign in with your college email or Google account to access department syllabi, verified Term I & II question papers, and the escrow-backed peer task marketplace."
+                : "Sign in with your college email or Google account to access department syllabi, verified Term I & II question papers, bookmarks, and resource uploads."}
             </p>
 
             <div className="max-w-xl divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
@@ -163,12 +166,21 @@ export function InteractiveNootbookLogin() {
                   8 branches · Term I &amp; II papers
                 </span>
               </div>
-              <div className="flex items-baseline justify-between py-3.5 text-sm">
-                <span className="font-medium text-[var(--text-primary)]">Peer marketplace</span>
-                <span className="text-[var(--text-secondary)]">
-                  Double-entry escrow protection
-                </span>
-              </div>
+              {isMarketplaceWalletEnabled ? (
+                <div className="flex items-baseline justify-between py-3.5 text-sm">
+                  <span className="font-medium text-[var(--text-primary)]">Peer marketplace</span>
+                  <span className="text-[var(--text-secondary)]">
+                    Double-entry escrow protection
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-baseline justify-between py-3.5 text-sm">
+                  <span className="font-medium text-[var(--text-primary)]">Study workspace</span>
+                  <span className="text-[var(--text-secondary)]">
+                    Bookmarks, search &amp; PDF sheets
+                  </span>
+                </div>
+              )}
               <div className="flex items-baseline justify-between py-3.5 text-sm">
                 <span className="font-medium text-[var(--text-primary)]">Governance scopes</span>
                 <span className="text-[var(--text-secondary)]">
@@ -336,7 +348,9 @@ export function InteractiveNootbookLogin() {
                 </form>
 
                 <p className="border-t border-[var(--border-subtle)] pt-3 text-center text-xs text-[var(--text-secondary)]">
-                  Multi-tenant academic library and peer task marketplace
+                  {isMarketplaceWalletEnabled
+                    ? "Multi-tenant academic library and peer task marketplace"
+                    : "Multi-tenant academic library for PBCOE Autonomous"}
                 </p>
               </div>
             </section>

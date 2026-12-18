@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireAppUser } from "@/features/auth/guards";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 import { getOpenMarketplaceTasks } from "@/features/tasks/queries";
 import { TaskCard } from "@/features/tasks/task-card";
 import { TASK_TYPE_META } from "@/features/tasks/format";
@@ -16,6 +18,10 @@ interface TasksPageProps {
 }
 
 export default async function TasksPage({ searchParams }: TasksPageProps) {
+  if (!isMarketplaceWalletEnabled) {
+    redirect("/dashboard");
+  }
+
   const user = await requireAppUser();
   const collegeId = user.collegeId;
 

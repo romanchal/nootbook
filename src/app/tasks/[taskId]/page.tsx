@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireAppUser } from "@/features/auth/guards";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 import { getTaskDetails } from "@/features/tasks/queries";
 import { TASK_STATUS_META, TASK_TYPE_META, formatDeadline } from "@/features/tasks/format";
 import { formatPaiseToRupees } from "@/lib/money";
@@ -21,6 +22,10 @@ interface TaskPageProps {
 }
 
 export default async function TaskDetailPage({ params }: TaskPageProps) {
+  if (!isMarketplaceWalletEnabled) {
+    redirect("/dashboard");
+  }
+
   const user = await requireAppUser();
   const { taskId } = await params;
 

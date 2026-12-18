@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireAppUser } from "@/features/auth/guards";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 import { getUserWalletOverview } from "@/features/wallet/queries";
 import { PayoutForm } from "@/features/wallet/payout-form";
 import { formatPaiseToRupees } from "@/lib/money";
@@ -8,6 +10,10 @@ import { AppNavbar } from "@/components/layout/app-navbar";
 export const dynamic = "force-dynamic";
 
 export default async function WalletPage() {
+  if (!isMarketplaceWalletEnabled) {
+    redirect("/dashboard");
+  }
+
   const user = await requireAppUser();
   const collegeId = user.collegeId;
 

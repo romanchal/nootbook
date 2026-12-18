@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireAppUser } from "@/features/auth/guards";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 import { getCollegeSubjectsForTask } from "@/features/tasks/queries";
 import { PostTaskForm } from "@/features/tasks/post-task-form";
 import { AppNavbar } from "@/components/layout/app-navbar";
@@ -7,6 +9,10 @@ import { AppNavbar } from "@/components/layout/app-navbar";
 export const dynamic = "force-dynamic";
 
 export default async function NewTaskPage() {
+  if (!isMarketplaceWalletEnabled) {
+    redirect("/dashboard");
+  }
+
   const user = await requireAppUser();
   const collegeId = user.collegeId;
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 interface FAQItem {
   question: string;
@@ -24,11 +25,15 @@ const FAQS: FAQItem[] = [
     answer:
       "Yes. All 7 papers featured in the Nootbook repository are official PBCOE examination papers for the 2026-27 academic session, complete with official document codes (e.g. PBCOE/AI/26-27/DS/AI/T-01), duration (1.30 hr), 30 maximum marks, and instructions.",
   },
-  {
-    question: "How does the Student Peer Task Marketplace work?",
-    answer:
-      "Students can request assistance with lab record formatting, seminar presentation slide design, or programming problem solutions. The student sets a task bounty, which is locked safely in double-entry escrow. The payment is only released to the peer student earner once the work is reviewed and approved.",
-  },
+  ...(isMarketplaceWalletEnabled
+    ? [
+        {
+          question: "How does the Student Peer Task Marketplace work?",
+          answer:
+            "Students can request assistance with lab record formatting, seminar presentation slide design, or programming problem solutions. The student sets a task bounty, which is locked safely in double-entry escrow. The payment is only released to the peer student earner once the work is reviewed and approved.",
+        },
+      ]
+    : []),
   {
     question: "Is access to the exam papers and syllabi completely free for students?",
     answer:
@@ -59,7 +64,9 @@ export function FAQAccordion() {
             Frequently asked questions
           </h2>
           <p className="mx-auto max-w-[65ch] text-sm text-[var(--text-secondary)] leading-relaxed [text-wrap:pretty]">
-            Key details on PBCOE Autonomous papers, Bloom&apos;s Taxonomy levels, and the student peer task marketplace.
+            {isMarketplaceWalletEnabled
+              ? "Key details on PBCOE Autonomous papers, Bloom's Taxonomy levels, and the student peer task marketplace."
+              : "Key details on PBCOE Autonomous papers, Bloom's Taxonomy levels, and portal access."}
           </p>
         </div>
 

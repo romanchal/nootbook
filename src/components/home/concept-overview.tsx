@@ -1,8 +1,39 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
-const PILLARS = [
+const ACADEMIC_PILLARS = [
+  {
+    step: "01",
+    title: "Structured academic archive",
+    hierarchy: "Branch → Semester → Subject → Term papers",
+    summary:
+      "Every official question paper is organized by department, semester, and course code so PBCOE Autonomous students can find verified materials in seconds.",
+    href: "#branches",
+    cta: "Browse engineering branches",
+  },
+  {
+    step: "02",
+    title: "Bloom's & CO mapping",
+    hierarchy: "Question → BL1–BL5 level → Course outcome",
+    summary:
+      "Each question is mapped to Bloom's Taxonomy (BL1–BL5) and Course Outcomes (CO1–CO5), showing both what topics are tested and the depth expected in answers.",
+    href: "#papers",
+    cta: "Inspect exam papers",
+  },
+  {
+    step: "03",
+    title: "Printable sheets & bookmarks",
+    hierarchy: "Interactive sheet → PDF export → Student portal",
+    summary:
+      "Open clean exam sheets directly in the browser, download consolidated Semester 3 PDFs, and bookmark verified resources inside your student portal.",
+    href: "/login",
+    cta: "Open student portal",
+  },
+];
+
+const FULL_PILLARS = [
   {
     step: "01",
     title: "Structured academic archive",
@@ -33,6 +64,8 @@ const PILLARS = [
 ];
 
 export function ConceptOverview() {
+  const pillars = isMarketplaceWalletEnabled ? FULL_PILLARS : ACADEMIC_PILLARS;
+
   return (
     <section
       id="how-it-works"
@@ -44,12 +77,14 @@ export function ConceptOverview() {
             How Nootbook works
           </h2>
           <p className="max-w-[65ch] text-sm text-[var(--text-secondary)] leading-relaxed [text-wrap:pretty]">
-            Three connected systems built for PBCOE Autonomous: verified academic archives, structured peer collaboration, and paise-level escrow accounting.
+            {isMarketplaceWalletEnabled
+              ? "Three connected systems built for PBCOE Autonomous: verified academic archives, structured peer collaboration, and paise-level escrow accounting."
+              : "Built for PBCOE Autonomous: branch-wise academic archives, Bloom's Taxonomy & Course Outcome mapping, and printable examination sheets."}
           </p>
         </div>
 
         <div className="atelier-card grid grid-cols-1 divide-y divide-[var(--border-hairline)] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
-          {PILLARS.map((pillar) => (
+          {pillars.map((pillar) => (
             <div key={pillar.step} className="flex flex-col justify-between gap-6 p-6 sm:p-8">
               <div className="space-y-3">
                 <span className="font-mono text-xs font-medium tabular-nums text-[var(--text-secondary)]">

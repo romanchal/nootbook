@@ -11,6 +11,7 @@ import { FAQAccordion } from "@/components/home/faq-accordion";
 import { ContactForm } from "@/components/home/contact-form";
 import { MultiColumnFooter } from "@/components/home/multi-column-footer";
 import { BackToTop } from "@/components/home/back-to-top";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 /**
  * Nootbook Homepage
@@ -27,8 +28,8 @@ export default function Home() {
         <ConceptOverview />
         <DepartmentsGrid />
         <PapersRepository />
-        <MarketplacePreview />
-        <WalletPreview />
+        {isMarketplaceWalletEnabled && <MarketplacePreview />}
+        {isMarketplaceWalletEnabled && <WalletPreview />}
         <PricingTable />
         <FAQAccordion />
         <ContactForm />

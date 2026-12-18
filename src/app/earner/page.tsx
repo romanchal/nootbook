@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireEarnerGuard } from "@/features/auth/guards";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 import {
   getEarnerActiveTasks,
   getEarnerCompletedTasks,
@@ -13,6 +14,10 @@ import { AppNavbar } from "@/components/layout/app-navbar";
 export const dynamic = "force-dynamic";
 
 export default async function EarnerPage() {
+  if (!isMarketplaceWalletEnabled) {
+    redirect("/dashboard");
+  }
+
   const user = await requireEarnerGuard();
   const collegeId = user.collegeId;
 

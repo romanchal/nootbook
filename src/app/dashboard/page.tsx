@@ -14,6 +14,7 @@ import {
   type DashboardActivityItem,
   type DashboardTableItem,
 } from "@/components/dashboard/dashboard-workspace";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
 
@@ -45,21 +46,22 @@ export default async function DashboardPage() {
     myTasksCount,
     bookmarksCount,
     verifiedResourcesCount,
+    activeBranchesCount,
     recentResources,
     recentTasks,
     recentLedger,
   ] = await Promise.all([
-    user.collegeId
+    isMarketplaceWalletEnabled && user.collegeId
       ? db.wallet.findFirst({
           where: { userId: user.id, collegeId: user.collegeId },
           select: { availablePaise: true, pendingPaise: true },
         })
-      : null,
-    user.collegeId
+      : Promise.resolve(null),
+    isMarketplaceWalletEnabled && user.collegeId
       ? db.task.count({
           where: { studentId: user.id, collegeId: user.collegeId },
         })
-      : 0,
+      : Promise.resolve(0),
     db.bookmark.count({
       where: { userId: user.id },
     }),
@@ -67,7 +69,12 @@ export default async function DashboardPage() {
       ? db.resource.count({
           where: { collegeId: user.collegeId, status: "APPROVED" },
         })
-      : 0,
+      : Promise.resolve(0),
+    user.collegeId
+      ? db.department.count({
+          where: { collegeId: user.collegeId, active: true },
+        })
+      : Promise.resolve(0),
     user.collegeId
       ? db.resource.findMany({
           where: { collegeId: user.collegeId, status: "APPROVED" },
@@ -80,8 +87,8 @@ export default async function DashboardPage() {
             uploader: { select: { name: true } },
           },
         })
-      : [],
-    user.collegeId
+      : Promise.resolve([]),
+    isMarketplaceWalletEnabled && user.collegeId
       ? db.task.findMany({
           where: { collegeId: user.collegeId },
           orderBy: { updatedAt: "desc" },
@@ -92,8 +99,8 @@ export default async function DashboardPage() {
             _count: { select: { bids: true } },
           },
         })
-      : [],
-    user.collegeId
+      : Promise.resolve([]),
+    isMarketplaceWalletEnabled && user.collegeId
       ? db.ledgerEntry.findMany({
           where: { collegeId: user.collegeId, userId: user.id },
           orderBy: { createdAt: "desc" },
@@ -102,7 +109,7 @@ export default async function DashboardPage() {
             task: { select: { id: true, title: true } },
           },
         })
-      : [],
+      : Promise.resolve([]),
   ]);
 
   const availableBalancePaise = wallet?.availablePaise ?? 0;
@@ -205,6 +212,7 @@ export default async function DashboardPage() {
         myTasksCount,
         bookmarksCount,
         verifiedResourcesCount,
+        activeBranchesCount,
       }}
       activities={activities}
       items={items}

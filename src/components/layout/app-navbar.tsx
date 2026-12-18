@@ -9,6 +9,8 @@ import {
   Briefcase,
   ClipboardList,
   Wallet,
+  Bookmark,
+  Search,
   Zap,
   Building2,
   Shield,
@@ -18,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { signOut } from "@/features/auth/actions";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 interface NavUserProps {
   id: string;
@@ -56,10 +59,17 @@ export function AppNavbar({ user }: AppNavbarProps) {
   const navLinks = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/library", label: "Library", icon: BookOpen },
-    { href: "/tasks", label: "Marketplace", icon: Briefcase },
-    { href: "/tasks/my", label: "My tasks", icon: ClipboardList },
-    { href: "/wallet", label: "Wallet", icon: Wallet },
-    ...(isEarner ? [{ href: "/earner", label: "Earner", icon: Zap }] : []),
+    ...(isMarketplaceWalletEnabled
+      ? [
+          { href: "/tasks", label: "Marketplace", icon: Briefcase },
+          { href: "/tasks/my", label: "My tasks", icon: ClipboardList },
+          { href: "/wallet", label: "Wallet", icon: Wallet },
+          ...(isEarner ? [{ href: "/earner", label: "Earner", icon: Zap }] : []),
+        ]
+      : [
+          { href: "/library/search", label: "Search", icon: Search },
+          { href: "/library/bookmarks", label: "Bookmarks", icon: Bookmark },
+        ]),
     ...(isCollegeAdmin ? [{ href: "/admin/college", label: "College admin", icon: Building2 }] : []),
     ...(isSuperAdmin ? [{ href: "/admin/super", label: "Super admin", icon: Shield }] : []),
   ];
@@ -75,7 +85,10 @@ export function AppNavbar({ user }: AppNavbarProps) {
     pathname === href ||
     (href !== "/dashboard" &&
       pathname?.startsWith(href) &&
-      (href !== "/tasks" || pathname === "/tasks"));
+      (href !== "/tasks" || pathname === "/tasks") &&
+      (href !== "/library" ||
+        (!pathname.startsWith("/library/search") &&
+          !pathname.startsWith("/library/bookmarks"))));
 
   return (
     <>
@@ -118,11 +131,11 @@ export function AppNavbar({ user }: AppNavbarProps) {
 
           <div className="flex items-center gap-2.5">
             <Link
-              href="/tasks/new"
+              href={isMarketplaceWalletEnabled ? "/tasks/new" : "/library/upload"}
               className="btn-primary hidden sm:inline-flex items-center gap-1.5 rounded-[var(--radius-inner)] px-3.5 py-2 text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)]"
             >
               <Plus className="h-4 w-4" />
-              <span>Post task</span>
+              <span>{isMarketplaceWalletEnabled ? "Post task" : "Upload paper"}</span>
             </Link>
 
             <div className="flex items-center gap-2 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] py-1 pl-1.5 pr-2">
@@ -187,11 +200,11 @@ export function AppNavbar({ user }: AppNavbarProps) {
 
             <div className="pt-2 mt-2 border-t border-[var(--border-hairline)] flex items-center justify-between">
               <Link
-                href="/tasks/new"
+                href={isMarketplaceWalletEnabled ? "/tasks/new" : "/library/upload"}
                 onClick={() => setMobileMenuOpen(false)}
                 className="text-sm font-semibold text-[var(--accent-primary)]"
               >
-                Post task
+                {isMarketplaceWalletEnabled ? "Post task" : "Upload paper"}
               </Link>
               <form action={signOut}>
                 <button
@@ -211,13 +224,22 @@ export function AppNavbar({ user }: AppNavbarProps) {
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]"
       >
         <div className="flex items-center justify-around">
-          {[
-            { href: "/dashboard", label: "Home", icon: LayoutDashboard, active: pathname === "/dashboard" },
-            { href: "/library", label: "Library", icon: BookOpen, active: pathname.startsWith("/library") },
-            { href: "/tasks/new", label: "Post", icon: Plus, active: pathname === "/tasks/new" },
-            { href: "/tasks/my", label: "Tasks", icon: ClipboardList, active: pathname.startsWith("/tasks/my") },
-            { href: "/wallet", label: "Wallet", icon: Wallet, active: pathname.startsWith("/wallet") },
-          ].map((item) => {
+          {(isMarketplaceWalletEnabled
+            ? [
+                { href: "/dashboard", label: "Home", icon: LayoutDashboard, active: pathname === "/dashboard" },
+                { href: "/library", label: "Library", icon: BookOpen, active: pathname.startsWith("/library") },
+                { href: "/tasks/new", label: "Post", icon: Plus, active: pathname === "/tasks/new" },
+                { href: "/tasks/my", label: "Tasks", icon: ClipboardList, active: pathname.startsWith("/tasks/my") },
+                { href: "/wallet", label: "Wallet", icon: Wallet, active: pathname.startsWith("/wallet") },
+              ]
+            : [
+                { href: "/dashboard", label: "Home", icon: LayoutDashboard, active: pathname === "/dashboard" },
+                { href: "/library", label: "Library", icon: BookOpen, active: pathname === "/library" },
+                { href: "/library/upload", label: "Upload", icon: Plus, active: pathname === "/library/upload" },
+                { href: "/library/search", label: "Search", icon: Search, active: pathname.startsWith("/library/search") },
+                { href: "/library/bookmarks", label: "Saved", icon: Bookmark, active: pathname.startsWith("/library/bookmarks") },
+              ]
+          ).map((item) => {
             const Icon = item.icon;
             return (
               <Link

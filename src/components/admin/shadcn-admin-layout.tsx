@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { signOut } from "@/features/auth/actions";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 export interface AdminTabItem {
   id: string;
@@ -174,13 +175,15 @@ export function ShadcnAdminLayout({
               >
                 Academic library
               </Link>
-              <Link
-                href="/tasks"
-                onClick={() => setTeamSwitcherOpen(false)}
-                className="block rounded-[var(--radius-inner)] px-3 py-1.5 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-surface-active)] hover:text-[var(--text-primary)]"
-              >
-                Task marketplace
-              </Link>
+              {isMarketplaceWalletEnabled && (
+                <Link
+                  href="/tasks"
+                  onClick={() => setTeamSwitcherOpen(false)}
+                  className="block rounded-[var(--radius-inner)] px-3 py-1.5 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-surface-active)] hover:text-[var(--text-primary)]"
+                >
+                  Task marketplace
+                </Link>
+              )}
             </div>
           )}
         </div>

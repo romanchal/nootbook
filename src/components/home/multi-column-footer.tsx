@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { MessageSquare } from "lucide-react";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -36,7 +37,9 @@ export function MultiColumnFooter() {
             </div>
 
             <p className="max-w-sm text-sm text-[var(--text-secondary)] leading-relaxed">
-              Academic repository and peer task platform for Priyadarshini Bhagwati College of Engineering, Nagpur (Autonomous).
+              {isMarketplaceWalletEnabled
+                ? "Academic repository and peer task platform for Priyadarshini Bhagwati College of Engineering, Nagpur (Autonomous)."
+                : "Academic repository and exam paper archive for Priyadarshini Bhagwati College of Engineering, Nagpur (Autonomous)."}
             </p>
 
             <div className="space-y-1 text-xs text-[var(--text-secondary)]">
@@ -179,16 +182,20 @@ export function MultiColumnFooter() {
                   Academic library
                 </Link>
               </li>
-              <li>
-                <Link href="/tasks" className="hover:text-[var(--text-primary)]">
-                  Task marketplace
-                </Link>
-              </li>
-              <li>
-                <Link href="/wallet" className="hover:text-[var(--text-primary)]">
-                  Student escrow wallet
-                </Link>
-              </li>
+              {isMarketplaceWalletEnabled && (
+                <>
+                  <li>
+                    <Link href="/tasks" className="hover:text-[var(--text-primary)]">
+                      Task marketplace
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/wallet" className="hover:text-[var(--text-primary)]">
+                      Student escrow wallet
+                    </Link>
+                  </li>
+                </>
+              )}
               <li>
                 <Link href="/login" className="hover:text-[var(--text-primary)]">
                   Portal sign in

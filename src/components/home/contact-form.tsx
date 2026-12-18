@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Send, CheckCircle2, AlertCircle, Mail, User, BookOpen } from "lucide-react";
+import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 interface FormState {
   fullName: string;
@@ -86,7 +87,9 @@ export function ContactForm() {
             Contact student support and faculty
           </h2>
           <p className="mx-auto max-w-[65ch] text-sm text-[var(--text-secondary)] leading-relaxed [text-wrap:pretty]">
-            Have a question about an exam paper, notice an error in Bloom&apos;s marking, or need assistance with your student wallet? Reach out directly.
+            {isMarketplaceWalletEnabled
+              ? "Have a question about an exam paper, notice an error in Bloom's marking, or need assistance with your student wallet? Reach out directly."
+              : "Have a question about an exam paper, notice an error in Bloom's marking, or need portal assistance? Reach out directly."}
           </p>
         </div>
 
@@ -227,7 +230,9 @@ export function ContactForm() {
                   >
                     <option value="Exam Paper Feedback">Exam paper question feedback</option>
                     <option value="Bloom's Level Inquiry">Bloom&apos;s level or CO inquiry</option>
-                    <option value="Student Task Escrow">Student task and wallet escrow</option>
+                    {isMarketplaceWalletEnabled && (
+                      <option value="Student Task Escrow">Student task and wallet escrow</option>
+                    )}
                     <option value="Faculty Admin Access">Faculty or college admin access</option>
                     <option value="General Support">General student portal support</option>
                   </select>
