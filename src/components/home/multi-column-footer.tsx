@@ -161,25 +161,28 @@ export function MultiColumnFooter() {
             </ul>
           </div>
 
-          {/* Column 4: Campus Portals */}
+          {/* Column 4: Student Portal */}
           <div className="space-y-3">
             <h4 className="text-sm font-semibold text-[var(--text-primary)]">
-              Campus portals
+              Student portal
             </h4>
             <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
               <li>
-                <Link href="/admin/college" className="hover:text-[var(--text-primary)]">
-                  College admin console
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/super" className="hover:text-[var(--text-primary)]">
-                  Super admin console
-                </Link>
-              </li>
-              <li>
                 <Link href="/library" className="hover:text-[var(--text-primary)]">
                   Academic library
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/library/paper/res-pbcoe-ds-term1"
+                  className="hover:text-[var(--text-primary)]"
+                >
+                  Paper studio
+                </Link>
+              </li>
+              <li>
+                <Link href="/library/search" className="hover:text-[var(--text-primary)]">
+                  Search papers
                 </Link>
               </li>
               {isMarketplaceWalletEnabled && (

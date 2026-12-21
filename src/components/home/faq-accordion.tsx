@@ -37,12 +37,12 @@ const FAQS: FAQItem[] = [
   {
     question: "Is access to the exam papers and syllabi completely free for students?",
     answer:
-      "Yes. The Academic Library, semester subject syllabus lists, interactive paper sheet viewers, and printable/PDF downloads are 100% free forever for all PBCOE students.",
+      "Yes. The Academic Library, semester subject syllabus lists, Split-Screen Paper Studio, and printable/PDF downloads are 100% free forever for all PBCOE students.",
   },
   {
-    question: "How do faculty or department admins get access to College Admin?",
+    question: "What can I do inside the Split-Screen Paper Studio?",
     answer:
-      "Faculty members registered with their college email address can be provisioned with COLLEGE_ADMIN privileges by the department head or platform super administrator. Once granted, they can manage branches and upload new term papers directly at /admin/college.",
+      "You can switch between all 7 official Term I and Term II papers, filter questions by Bloom's level or Course Outcome, run a 25/60/90-minute practice timer, check off solved questions, and write inline notes saved automatically in your browser.",
   },
 ];
 

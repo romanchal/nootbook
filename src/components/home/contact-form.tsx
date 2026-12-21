@@ -84,7 +84,7 @@ export function ContactForm() {
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-12 max-w-2xl space-y-3 text-center">
           <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)] [text-wrap:balance]">
-            Contact student support and faculty
+            Student support and paper feedback
           </h2>
           <p className="mx-auto max-w-[65ch] text-sm text-[var(--text-secondary)] leading-relaxed [text-wrap:pretty]">
             {isMarketplaceWalletEnabled
@@ -233,7 +233,6 @@ export function ContactForm() {
                     {isMarketplaceWalletEnabled && (
                       <option value="Student Task Escrow">Student task and wallet escrow</option>
                     )}
-                    <option value="Faculty Admin Access">Faculty or college admin access</option>
                     <option value="General Support">General student portal support</option>
                   </select>
                 </div>

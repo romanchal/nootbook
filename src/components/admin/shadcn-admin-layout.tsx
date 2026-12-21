@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useTransition } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -59,6 +59,7 @@ export function ShadcnAdminLayout({
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [teamSwitcherOpen, setTeamSwitcherOpen] = useState(false);
+  const [isSigningOut, startSignOut] = useTransition();
   const switcherRef = useRef<HTMLDivElement>(null);
 
   const isSuper = user.roles?.some((r) => r.name === "SUPER_ADMIN");
@@ -243,16 +244,16 @@ export function ShadcnAdminLayout({
               )}
             </div>
             {sidebarOpen && (
-              <form action={signOut}>
-                <button
-                  type="submit"
-                  title="Sign out"
-                  aria-label="Sign out"
-                  className="rounded-[var(--radius-inner)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-sunken)] hover:text-[var(--text-primary)] cursor-pointer"
-                >
-                  <LogOut className="h-4 w-4" />
-                </button>
-              </form>
+              <button
+                type="button"
+                onClick={() => startSignOut(() => { void signOut(); })}
+                disabled={isSigningOut}
+                title="Sign out"
+                aria-label="Sign out"
+                className="rounded-[var(--radius-inner)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-sunken)] hover:text-[var(--text-primary)] cursor-pointer disabled:opacity-50"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
             )}
           </div>
         </div>
@@ -311,15 +312,15 @@ export function ShadcnAdminLayout({
             </div>
 
             <div className="border-t border-[var(--border-hairline)] pt-3">
-              <form action={signOut}>
-                <button
-                  type="submit"
-                  className="flex w-full items-center justify-center gap-2 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] py-2 text-sm font-medium text-[var(--status-danger)]"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span>Sign out</span>
-                </button>
-              </form>
+              <button
+                type="button"
+                onClick={() => startSignOut(() => { void signOut(); })}
+                disabled={isSigningOut}
+                className="flex w-full items-center justify-center gap-2 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] py-2 text-sm font-medium text-[var(--status-danger)] cursor-pointer disabled:opacity-50"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sign out</span>
+              </button>
             </div>
           </div>
         </div>

@@ -82,6 +82,21 @@ export async function ensureUserRecord(input: EnsureUserInput) {
       }
     }
 
+    await tx.userCollege.upsert({
+      where: {
+        userId_collegeId: {
+          userId: authUserId,
+          collegeId,
+        },
+      },
+      create: {
+        userId: authUserId,
+        collegeId,
+        role: isAdminEmail ? "admin" : "student",
+      },
+      update: {},
+    });
+
     await tx.wallet.upsert({
       where: { userId: authUserId },
       create: { userId: authUserId, collegeId },
@@ -127,6 +142,22 @@ export async function provisionOnFirstSignIn() {
           });
         }
       }
+    }
+    if (existing.collegeId) {
+      await db.userCollege.upsert({
+        where: {
+          userId_collegeId: {
+            userId: existing.id,
+            collegeId: existing.collegeId,
+          },
+        },
+        create: {
+          userId: existing.id,
+          collegeId: existing.collegeId,
+          role: "student",
+        },
+        update: {},
+      });
     }
     return existing;
   }

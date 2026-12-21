@@ -24,12 +24,12 @@ const ACADEMIC_PILLARS = [
   },
   {
     step: "03",
-    title: "Printable sheets & bookmarks",
-    hierarchy: "Interactive sheet → PDF export → Student portal",
+    title: "Split-screen Paper Studio",
+    hierarchy: "Switch papers → Quick-Solve → Practice timer",
     summary:
-      "Open clean exam sheets directly in the browser, download consolidated Semester 3 PDFs, and bookmark verified resources inside your student portal.",
-    href: "/login",
-    cta: "Open student portal",
+      "Open all 7 papers in a 3-pane studio with Bloom's & CO breakdowns, practice checklists, inline auto-saved scratchpads, and clean PDF downloads.",
+    href: "/library/paper/res-pbcoe-ds-term1",
+    cta: "Open Paper Studio",
   },
 ];
 

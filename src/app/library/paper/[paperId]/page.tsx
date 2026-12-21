@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PBCOE_PAPERS } from "@/features/library/pbcoe-exam-papers-data";
-import { PBCOEExamPaperSheet } from "@/features/library/exam-paper-sheet";
+import { SplitPaperStudio } from "@/features/library/split-paper-studio";
 import { AppNavbar } from "@/components/layout/app-navbar";
 import { requireAppUser } from "@/features/auth/guards";
 
@@ -54,11 +54,14 @@ export default async function PaperPage({ params }: PaperPageProps) {
           </Link>
           <span className="text-[var(--text-muted)]">/</span>
           <span className="font-semibold text-[var(--text-primary)]">
-            {paper.courseCode} ({paper.term})
+            Paper studio · {paper.courseCode}
           </span>
         </nav>
 
-        <PBCOEExamPaperSheet paper={paper} showPrintAction={true} />
+        <SplitPaperStudio
+          initialPaperId={paper.id}
+          papers={Object.values(PBCOE_PAPERS)}
+        />
       </main>
     </div>
   );

@@ -19,7 +19,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-foreground: var(--shadcn-accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
@@ -41,7 +41,7 @@
   --secondary: var(--bg-sunken);
   --secondary-foreground: var(--text-primary);
   --accent: var(--bg-surface-active);
-  --accent-foreground: var(--text-primary);
+  --shadcn-accent-foreground: var(--text-primary);
   --destructive: var(--status-danger);
   --border: var(--border-hairline);
   --input: var(--border-hairline);
@@ -141,4 +141,36 @@
 
 .property-row:last-child {
   border-bottom: none;
+}
+
+/* Hermes Clean Institutional Light Mode Surface Contract */
+.hermes-light {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --secondary: #f8fafc;
+  --secondary-foreground: #0f172a;
+  --muted: #f8fafc;
+  --muted-foreground: #475569;
+  --accent: #f8fafc;
+  --accent-foreground: #0f172a;
+  --shadcn-accent-foreground: #0f172a;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #1d4ed8;
+  --radius-inner: 8px;
+  --radius-outer: 12px;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.hermes-light .font-heading {
+  font-family: var(--font-heading), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }

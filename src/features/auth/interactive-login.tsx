@@ -150,13 +150,13 @@ export function InteractiveNootbookLogin() {
             </p>
 
             <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)] leading-[1.1] [text-wrap:balance]">
-              Student and faculty workspace access
+              Your PBCOE student workspace
             </h1>
 
             <p className="max-w-[65ch] text-base text-[var(--text-secondary)] leading-relaxed [text-wrap:pretty]">
               {isMarketplaceWalletEnabled
                 ? "Sign in with your college email or Google account to access department syllabi, verified Term I & II question papers, and the escrow-backed peer task marketplace."
-                : "Sign in with your college email or Google account to access department syllabi, verified Term I & II question papers, bookmarks, and resource uploads."}
+                : "Sign in with your Google account or email to access branch syllabi, verified Term I & II question papers, bookmarks, and the Split-Screen Paper Studio."}
             </p>
 
             <div className="max-w-xl divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
@@ -175,16 +175,16 @@ export function InteractiveNootbookLogin() {
                 </div>
               ) : (
                 <div className="flex items-baseline justify-between py-3.5 text-sm">
-                  <span className="font-medium text-[var(--text-primary)]">Study workspace</span>
+                  <span className="font-medium text-[var(--text-primary)]">Paper studio</span>
                   <span className="text-[var(--text-secondary)]">
-                    Bookmarks, search &amp; PDF sheets
+                    Split-screen viewer, Quick-Solve &amp; timer
                   </span>
                 </div>
               )}
               <div className="flex items-baseline justify-between py-3.5 text-sm">
-                <span className="font-medium text-[var(--text-primary)]">Governance scopes</span>
+                <span className="font-medium text-[var(--text-primary)]">Personal bookmarks</span>
                 <span className="text-[var(--text-secondary)]">
-                  Student, Class, College &amp; Super admin
+                  Save papers, notes &amp; study lists
                 </span>
               </div>
             </div>
@@ -303,7 +303,7 @@ export function InteractiveNootbookLogin() {
 
                   <div className="space-y-1.5 text-left">
                     <Label htmlFor="loginEmail" className="text-sm font-medium text-[var(--text-primary)]">
-                      College email
+                      Email address
                     </Label>
                     <Input
                       id="loginEmail"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -10,7 +10,6 @@ import {
   AlertTriangle,
   Scale,
   History,
-  Printer,
   Download,
 } from "lucide-react";
 import {
@@ -21,8 +20,6 @@ import { AuditLogViewer } from "./audit-log-viewer";
 import { ReportsList } from "./reports-list";
 import { UsersManager } from "./users-manager";
 import { DisputesManager } from "@/features/disputes/disputes-manager";
-import { PBCOE_PAPERS } from "@/features/library/pbcoe-exam-papers-data";
-import { ExamPaperModalTrigger } from "@/features/library/exam-paper-modal";
 import {
   Table,
   TableBody,
@@ -33,6 +30,20 @@ import {
 } from "@/components/ui/table";
 import type { ComponentProps } from "react";
 
+export interface AdminPaperRow {
+  id: string;
+  title: string;
+  subjectName: string;
+  subjectCode: string | null;
+  deptCode: string;
+  yearNumber: number;
+  semNumber: number;
+  stageLabel: string;
+  type: string;
+  uploadedBy: string;
+  createdAt: string;
+}
+
 interface CollegeAdminTabsProps {
   user: {
     id: string;
@@ -40,6 +51,7 @@ interface CollegeAdminTabsProps {
     email?: string | null;
     collegeName?: string | null;
     collegeCity?: string | null;
+    collegeSlug?: string | null;
     roles?: { name: string }[];
   };
   logs: ComponentProps<typeof AuditLogViewer>["logs"];
@@ -55,6 +67,7 @@ interface CollegeAdminTabsProps {
     semesters?: number;
     _count?: { subjects: number; resources: number };
   }>;
+  papers?: AdminPaperRow[];
 }
 
 const DEPT_FALLBACK = [
@@ -75,8 +88,13 @@ export function CollegeAdminTabs({
   users,
   disputes,
   departments,
+  papers = [],
 }: CollegeAdminTabsProps) {
   const [activeTab, setActiveTab] = useState("OVERVIEW");
+  const [paperDeptFilter, setPaperDeptFilter] = useState("");
+  const [paperYearFilter, setPaperYearFilter] = useState("");
+  const [paperSemFilter, setPaperSemFilter] = useState("");
+  const [paperStageFilter, setPaperStageFilter] = useState("");
 
   const openReportsCount = reports.filter((r) => r.status === "OPEN").length;
   const openDisputesCount = disputes.filter((d) => d.status === "OPEN").length;
@@ -85,12 +103,30 @@ export function CollegeAdminTabs({
   ).length;
 
   const depts = departments.length > 0 ? departments : DEPT_FALLBACK;
-  const papersList = Object.values(PBCOE_PAPERS);
+
+  const filteredPapers = useMemo(() => {
+    return papers.filter((p) => {
+      if (paperDeptFilter && p.deptCode !== paperDeptFilter) return false;
+      if (paperYearFilter && String(p.yearNumber) !== paperYearFilter) return false;
+      if (paperSemFilter && String(p.semNumber) !== paperSemFilter) return false;
+      if (paperStageFilter && p.stageLabel !== paperStageFilter) return false;
+      return true;
+    });
+  }, [papers, paperDeptFilter, paperYearFilter, paperSemFilter, paperStageFilter]);
+
+  const distinctYears = useMemo(
+    () => Array.from(new Set(papers.map((p) => p.yearNumber))).sort((a, b) => a - b),
+    [papers],
+  );
+  const distinctStages = useMemo(
+    () => Array.from(new Set(papers.map((p) => p.stageLabel))),
+    [papers],
+  );
 
   const tabs: AdminTabItem[] = [
     { id: "OVERVIEW", label: "Overview", icon: LayoutDashboard, group: "CAMPUS" },
     { id: "BRANCHES", label: "Branches", icon: GraduationCap, badge: depts.length, group: "CAMPUS" },
-    { id: "PAPERS", label: "Exam papers", icon: BookOpen, badge: papersList.length, group: "CAMPUS" },
+    { id: "PAPERS", label: "Papers", icon: BookOpen, badge: papers.length, group: "CAMPUS" },
     { id: "USERS", label: "Users and admins", icon: Users, badge: users.length, group: "GOVERNANCE" },
     { id: "REPORTS", label: "Reports", icon: AlertTriangle, badge: openReportsCount, group: "GOVERNANCE" },
     { id: "DISPUTES", label: "Disputes", icon: Scale, badge: openDisputesCount, group: "GOVERNANCE" },
@@ -186,32 +222,32 @@ export function CollegeAdminTabs({
               <div>
                 <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
                   <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                    Semester 3 exam papers
+                    Recent academic papers
                   </h3>
                   <button
                     type="button"
                     onClick={() => setActiveTab("PAPERS")}
                     className="text-sm font-medium text-[var(--accent-primary)] hover:underline cursor-pointer"
                   >
-                    Manage all ({papersList.length})
+                    Manage all ({papers.length})
                   </button>
                 </div>
                 <div className="divide-y divide-[var(--border-subtle)]">
-                  {papersList.slice(0, 4).map((paper) => (
+                  {papers.slice(0, 4).map((paper) => (
                     <div key={paper.id} className="flex items-center justify-between py-3 text-sm">
                       <div>
                         <div className="font-semibold text-[var(--text-primary)]">
-                          {paper.courseName}
+                          {paper.subjectName}
                         </div>
                         <div className="text-xs text-[var(--text-secondary)] tabular-nums">
-                          <span className="font-mono">{paper.courseCode}</span> · {paper.term}
+                          <span className="font-mono">{paper.deptCode}</span> · {paper.stageLabel}
                         </div>
                       </div>
                       <div className="text-right text-xs tabular-nums text-[var(--text-secondary)] shrink-0">
                         <div className="font-semibold text-[var(--text-primary)]">
-                          {paper.maxMarks} marks
+                          {paper.type}
                         </div>
-                        <div>{paper.duration}</div>
+                        <div>Year {paper.yearNumber} · Sem {paper.semNumber}</div>
                       </div>
                     </div>
                   ))}
@@ -334,10 +370,10 @@ export function CollegeAdminTabs({
           <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-                Semester 3 exam papers ({papersList.length})
+                Academic papers ({filteredPapers.length})
               </h2>
               <p className="text-sm text-[var(--text-secondary)]">
-                Priyadarshini Bhagwati College of Engineering Autonomous · Session 2026-27
+                {user.collegeName || "College repository"} · Filterable by department, year, semester, and stage
               </p>
             </div>
             <a
@@ -351,51 +387,122 @@ export function CollegeAdminTabs({
             </a>
           </div>
 
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <select
+              value={paperDeptFilter}
+              onChange={(e) => setPaperDeptFilter(e.target.value)}
+              aria-label="Filter by department"
+              className="h-9 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)]"
+            >
+              <option value="">All departments</option>
+              {depts.map((d) => (
+                <option key={d.code} value={d.code}>
+                  {d.code} — {d.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={paperYearFilter}
+              onChange={(e) => setPaperYearFilter(e.target.value)}
+              aria-label="Filter by year"
+              className="h-9 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)]"
+            >
+              <option value="">All years</option>
+              {distinctYears.map((y) => (
+                <option key={y} value={String(y)}>
+                  Year {y}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={paperSemFilter}
+              onChange={(e) => setPaperSemFilter(e.target.value)}
+              aria-label="Filter by semester"
+              className="h-9 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)]"
+            >
+              <option value="">All semesters</option>
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+            </select>
+
+            <select
+              value={paperStageFilter}
+              onChange={(e) => setPaperStageFilter(e.target.value)}
+              aria-label="Filter by stage"
+              className="h-9 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)]"
+            >
+              <option value="">All stages</option>
+              {distinctStages.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow className="border-b border-[var(--border-hairline)] bg-[var(--bg-sunken)]">
-                  <TableHead className="text-xs font-semibold text-[var(--text-secondary)]">Code</TableHead>
-                  <TableHead className="text-xs font-semibold text-[var(--text-secondary)]">Course</TableHead>
-                  <TableHead className="text-xs font-semibold text-[var(--text-secondary)]">Term</TableHead>
-                  <TableHead className="text-xs font-semibold text-[var(--text-secondary)]">Marks</TableHead>
-                  <TableHead className="text-xs font-semibold text-[var(--text-secondary)]">Document no.</TableHead>
-                  <TableHead className="text-right text-xs font-semibold text-[var(--text-secondary)]">Actions</TableHead>
+                  <TableHead className="text-xs font-semibold text-[var(--text-secondary)]">Subject</TableHead>
+                  <TableHead className="text-xs font-semibold text-[var(--text-secondary)]">Year</TableHead>
+                  <TableHead className="text-xs font-semibold text-[var(--text-secondary)]">Semester</TableHead>
+                  <TableHead className="text-xs font-semibold text-[var(--text-secondary)]">Stage</TableHead>
+                  <TableHead className="text-xs font-semibold text-[var(--text-secondary)]">Type</TableHead>
+                  <TableHead className="text-xs font-semibold text-[var(--text-secondary)]">Uploaded by</TableHead>
+                  <TableHead className="text-xs font-semibold text-[var(--text-secondary)]">Date</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {papersList.map((paper) => (
-                  <TableRow key={paper.id} className="border-b border-[var(--border-subtle)]">
-                    <TableCell className="font-mono text-xs font-semibold text-[var(--text-primary)]">
-                      {paper.courseCode}
-                    </TableCell>
-                    <TableCell className="font-medium text-[var(--text-primary)]">
-                      {paper.courseName}
-                    </TableCell>
-                    <TableCell>
-                      <span className="rounded-[var(--radius-badge)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-primary)]">
-                        {paper.term}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-sm text-[var(--text-secondary)] tabular-nums">
-                      <span className="font-semibold text-[var(--text-primary)]">{paper.maxMarks} marks</span>
-                      <span className="block text-xs">{paper.duration}</span>
-                    </TableCell>
-                    <TableCell className="font-mono text-xs text-[var(--text-secondary)]">
-                      {paper.docNumber}
-                    </TableCell>
-                    <TableCell className="text-right space-x-2">
-                      <ExamPaperModalTrigger paperId={paper.id} buttonLabel="Inspect" />
-                      <Link
-                        href={`/library/paper/${paper.id}`}
-                        className="inline-flex items-center gap-1 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-active)]"
-                      >
-                        <Printer className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
-                        <span>Print</span>
-                      </Link>
+                {filteredPapers.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-6 text-sm text-[var(--text-secondary)]">
+                      No papers match the selected filters.
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : (
+                  filteredPapers.map((p) => (
+                    <TableRow key={p.id} className="border-b border-[var(--border-subtle)]">
+                      <TableCell className="font-medium text-[var(--text-primary)]">
+                        <Link
+                          href={`/c/${user.collegeSlug || "pbcoe"}/library/paper/${p.id}`}
+                          className="hover:underline"
+                        >
+                          {p.subjectName}
+                        </Link>
+                        <span className="block text-xs text-[var(--text-secondary)]">
+                          {p.deptCode}{p.subjectCode ? ` · ${p.subjectCode}` : ""}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-sm text-[var(--text-secondary)] tabular-nums">
+                        Year {p.yearNumber}
+                      </TableCell>
+                      <TableCell className="text-sm text-[var(--text-secondary)] tabular-nums">
+                        Sem {p.semNumber}
+                      </TableCell>
+                      <TableCell className="text-sm text-[var(--text-secondary)]">
+                        {p.stageLabel}
+                      </TableCell>
+                      <TableCell>
+                        <span className="rounded-[var(--radius-badge)] border border-[var(--border-hairline)] bg-[var(--bg-sunken)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-primary)]">
+                          {p.type}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-sm text-[var(--text-secondary)]">
+                        {p.uploadedBy}
+                      </TableCell>
+                      <TableCell className="text-xs text-[var(--text-secondary)] tabular-nums">
+                        {new Date(p.createdAt).toLocaleDateString("en-IN", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </div>

@@ -1,7 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createCollegeAction, toggleCollegeStatusAction } from "./actions";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ExternalLink, Pencil } from "lucide-react";
+import {
+  createCollegeAction,
+  toggleCollegeStatusAction,
+  updateCollegeAction,
+} from "./actions";
 import { Button } from "@/components/ui/button";
 
 interface CollegeItem {
@@ -10,6 +17,7 @@ interface CollegeItem {
   slug: string;
   city: string;
   emailDomain: string | null;
+  totalYears?: number;
   active: boolean;
   createdAt: Date;
   _count: {
@@ -21,7 +29,9 @@ interface CollegeItem {
 }
 
 export function CollegesManager({ colleges }: { colleges: CollegeItem[] }) {
+  const router = useRouter();
   const [isAdding, setIsAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -36,12 +46,33 @@ export function CollegesManager({ colleges }: { colleges: CollegeItem[] }) {
         setError(res.error);
       } else {
         setIsAdding(false);
+        router.refresh();
+      }
+    });
+  }
+
+  function handleUpdate(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    const formData = new FormData(e.currentTarget);
+
+    startTransition(async () => {
+      const res = await updateCollegeAction(formData);
+      if (res.error) {
+        setError(res.error);
+      } else {
+        setEditingId(null);
+        router.refresh();
       }
     });
   }
 
   function handleToggleStatus(collegeId: string, currentActive: boolean) {
-    if (!confirm(`Are you sure you want to ${currentActive ? "deactivate" : "activate"} this college?`)) {
+    if (
+      !confirm(
+        `Are you sure you want to ${currentActive ? "deactivate" : "activate"} this college?`,
+      )
+    ) {
       return;
     }
 
@@ -49,6 +80,8 @@ export function CollegesManager({ colleges }: { colleges: CollegeItem[] }) {
       const res = await toggleCollegeStatusAction(collegeId, !currentActive);
       if (res.error) {
         alert(res.error);
+      } else {
+        router.refresh();
       }
     });
   }
@@ -57,9 +90,9 @@ export function CollegesManager({ colleges }: { colleges: CollegeItem[] }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Colleges & Tenants</h3>
+          <h3 className="text-sm font-semibold text-foreground">Colleges &amp; Tenants</h3>
           <p className="text-xs text-muted-foreground">
-            Multi-tenant isolated campus spaces in Nagpur and Maharashtra.
+            Multi-tenant isolated campus spaces. Edit total years (4–8) to provision or archive year trees.
           </p>
         </div>
 
@@ -67,6 +100,7 @@ export function CollegesManager({ colleges }: { colleges: CollegeItem[] }) {
           size="sm"
           onClick={() => {
             setIsAdding(!isAdding);
+            setEditingId(null);
             setError(null);
           }}
         >
@@ -74,13 +108,18 @@ export function CollegesManager({ colleges }: { colleges: CollegeItem[] }) {
         </Button>
       </div>
 
+      {error && (
+        <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive font-medium">
+          {error}
+        </div>
+      )}
+
       {isAdding && (
         <form
           onSubmit={handleCreate}
           className="rounded-xl border bg-card p-5 space-y-3 shadow-2xs text-xs"
         >
           <h4 className="font-semibold text-foreground">Onboard New College Tenant</h4>
-          {error && <p className="text-destructive font-medium">{error}</p>}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
@@ -144,59 +183,161 @@ export function CollegesManager({ colleges }: { colleges: CollegeItem[] }) {
 
       {/* College List */}
       <div className="rounded-xl border bg-card divide-y overflow-hidden shadow-2xs">
-        {colleges.map((c) => (
-          <div key={c.id} className="p-4 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h4 className="text-sm font-semibold text-foreground">{c.name}</h4>
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
-                      c.active
-                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {c.active ? "Active Tenant" : "Disabled"}
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Slug: <span className="font-mono text-foreground">{c.slug}</span>
-                  {c.emailDomain && (
-                    <>
-                      {" "}· Email: <span className="font-mono text-foreground">{c.emailDomain}</span>
-                    </>
-                  )}{" "}
-                  · {c.city}
-                </p>
-              </div>
+        {colleges.map((c) => {
+          const isEditing = editingId === c.id;
+          const yearsVal = c.totalYears ?? 4;
 
-              <Button
-                size="sm"
-                variant={c.active ? "outline" : "default"}
-                disabled={isPending}
-                onClick={() => handleToggleStatus(c.id, c.active)}
-              >
-                {c.active ? "Deactivate" : "Activate"}
-              </Button>
-            </div>
+          return (
+            <div key={c.id} className="p-4 space-y-3">
+              {isEditing ? (
+                <form onSubmit={handleUpdate} className="space-y-3 text-xs">
+                  <input type="hidden" name="collegeId" value={c.id} />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                      <label className="block text-muted-foreground mb-1">Name</label>
+                      <input
+                        type="text"
+                        name="name"
+                        required
+                        defaultValue={c.name}
+                        className="h-8 w-full rounded border bg-background px-2.5 text-foreground"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-muted-foreground mb-1">Slug</label>
+                      <input
+                        type="text"
+                        name="slug"
+                        required
+                        defaultValue={c.slug}
+                        className="h-8 w-full rounded border bg-background px-2.5 text-foreground font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-muted-foreground mb-1">City</label>
+                      <input
+                        type="text"
+                        name="city"
+                        required
+                        defaultValue={c.city}
+                        className="h-8 w-full rounded border bg-background px-2.5 text-foreground"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-muted-foreground mb-1">Total Years (4–8)</label>
+                      <select
+                        name="totalYears"
+                        defaultValue={String(yearsVal)}
+                        className="h-8 w-full rounded border bg-background px-2.5 text-foreground"
+                      >
+                        {[4, 5, 6, 7, 8].map((n) => (
+                          <option key={n} value={String(n)}>
+                            {n} years
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button type="submit" size="sm" disabled={isPending}>
+                      {isPending ? "Saving..." : "Save changes"}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setEditingId(null);
+                        setError(null);
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h4 className="text-sm font-semibold text-foreground">{c.name}</h4>
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                            c.active
+                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                              : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {c.active ? "Active Tenant" : "Disabled"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Slug: <span className="font-mono text-foreground">{c.slug}</span>
+                        {" · "}
+                        {c.city}
+                        {" · "}
+                        <span className="text-foreground font-medium">{yearsVal} years</span>
+                        {c.emailDomain && (
+                          <>
+                            {" · "}Email: <span className="font-mono text-foreground">{c.emailDomain}</span>
+                          </>
+                        )}
+                      </p>
+                    </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-1 border-t">
-              <span>
-                Departments: <strong className="text-foreground">{c._count.departments}</strong>
-              </span>
-              <span>
-                Students: <strong className="text-foreground">{c._count.users}</strong>
-              </span>
-              <span>
-                Approved Resources: <strong className="text-foreground">{c._count.resources}</strong>
-              </span>
-              <span>
-                Tasks: <strong className="text-foreground">{c._count.tasks}</strong>
-              </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/c/${c.slug}/library`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted"
+                      >
+                        <span>View site</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={isPending}
+                        onClick={() => {
+                          setEditingId(c.id);
+                          setIsAdding(false);
+                          setError(null);
+                        }}
+                      >
+                        <Pencil className="h-3 w-3 mr-1" />
+                        <span>Edit</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant={c.active ? "outline" : "default"}
+                        disabled={isPending}
+                        onClick={() => handleToggleStatus(c.id, c.active)}
+                      >
+                        {c.active ? "Deactivate" : "Activate"}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-2 border-t">
+                    <span>
+                      Departments: <strong className="text-foreground">{c._count.departments}</strong>
+                    </span>
+                    <span>
+                      Students: <strong className="text-foreground">{c._count.users}</strong>
+                    </span>
+                    <span>
+                      Approved Resources: <strong className="text-foreground">{c._count.resources}</strong>
+                    </span>
+                    <span>
+                      Tasks: <strong className="text-foreground">{c._count.tasks}</strong>
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

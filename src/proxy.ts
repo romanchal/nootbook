@@ -8,8 +8,9 @@ export async function proxy(request: NextRequest) {
   // Redirect unauthenticated visitors away from protected pages.
   if (!user && !isPublicPath(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone();
+    const nextPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
     url.pathname = "/login";
-    url.search = "";
+    url.search = nextPath && nextPath !== "/" ? `?next=${encodeURIComponent(nextPath)}` : "";
     return NextResponse.redirect(url);
   }
 

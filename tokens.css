@@ -1,37 +1,34 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&family=Fragment+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fragment+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
 
 /* =============================================================================
-   AGENT DESIGN SKILLS — TOKEN CONTRACT (v1.1)
-   Archetype: quiet-luxury-atelier
-   Polarity: light
-   Feeling Vector: calm
-   Jitter: -2° (Base Hue: 70)
+   AGENT DESIGN SKILLS — TOKEN CONTRACT (v1.2 — Crisp Dark Modern SaaS)
+   User Override: Linear/Vercel-inspired dark SaaS, crisp 1px hairlines, sharp sans
    ============================================================================= */
 
 :root {
-  /* Surfaces & Backgrounds */
-  --bg-canvas: oklch(0.97 0.015 68);
-  --bg-elevated: oklch(0.99 0.015 68);
-  --bg-surface-active: oklch(0.95 0.018 68);
-  --bg-glass: oklch(0.99 0.015 68 / 0.72);
-  --bg-sunken: oklch(0.92 0.012 68);
+  /* Surfaces & Backgrounds (Obsidian Dark SaaS) */
+  --bg-canvas: oklch(0.115 0.006 260);
+  --bg-elevated: oklch(0.155 0.007 260);
+  --bg-surface-active: oklch(0.205 0.009 260);
+  --bg-glass: oklch(0.115 0.006 260 / 0.80);
+  --bg-sunken: oklch(0.085 0.005 260);
 
   /* Text & Foregrounds */
-  --text-primary: oklch(0.15 0.005 68);
-  --text-secondary: oklch(0.34 0.010 68);
-  --text-muted: oklch(0.44 0.015 68);
-  --text-subtle: oklch(0.6 0.018 68);
-  --text-inverse: oklch(0.98 0.005 68);
+  --text-primary: oklch(0.97 0.004 260);
+  --text-secondary: oklch(0.75 0.008 260);
+  --text-muted: oklch(0.58 0.008 260);
+  --text-subtle: oklch(0.45 0.008 260);
+  --text-inverse: oklch(0.115 0.006 260);
 
   /* Accents, Borders & Highlights */
-  --accent-primary: oklch(0.50 0.04 60);
-  --accent-foreground: oklch(0.98 0.005 68);
-  --accent-subtle: oklch(0.50 0.04 60 / 0.12);
-  --accent-hover: oklch(0.45 0.05 60);
-  --border-hairline: oklch(0 0 0 / 0.07);
-  --border-subtle: oklch(0 0 0 / 0.04);
-  --border-focus: oklch(0.65 0.20 68 / 0.75);
-  --highlight-specular: oklch(1 0 0 / 0.60);
+  --accent-primary: oklch(0.62 0.19 262);
+  --accent-foreground: oklch(0.985 0.003 260);
+  --accent-subtle: oklch(0.62 0.19 262 / 0.16);
+  --accent-hover: oklch(0.68 0.19 262);
+  --border-hairline: oklch(1 0 0 / 0.09);
+  --border-subtle: oklch(1 0 0 / 0.05);
+  --border-focus: oklch(0.62 0.19 262 / 0.70);
+  --highlight-specular: oklch(1 0 0 / 0.16);
 
   /* Status Tokens */
   --status-success: oklch(0.72 0.16 145);
@@ -43,9 +40,9 @@
   --radius-outer: 10px;
   --radius-inner: 6px;
   --radius-badge: 6px;
-  --surface-blur: 8px;
-  --shadow-surface: 0 1px 3px 0 oklch(0.20 0.012 50 / 0.06), 0 0 0 1px var(--border-hairline);
-  --shadow-elevated: 0 6px 16px -2px oklch(0.20 0.012 50 / 0.08), 0 0 0 1px var(--border-hairline);
+  --surface-blur: 12px;
+  --shadow-surface: 0 1px 2px 0 oklch(0 0 0 / 0.45), 0 0 0 1px var(--border-hairline);
+  --shadow-elevated: 0 8px 24px -4px oklch(0 0 0 / 0.60), 0 0 0 1px var(--border-hairline);
 
   /* 3-Step Vertical Section Rhythm & Container */
   --section-py-tight: clamp(2.5rem, 4vw, 4rem);
@@ -53,8 +50,8 @@
   --section-py-breathing: clamp(7rem, 12vw, 11rem);
   --container-max: 1280px;
 
-  /* Typography Scale */
-  --font-display: 'Cormorant Garamond', Georgia, "Times New Roman", serif;
+  /* Typography Scale (Sharp Modern Sans) */
+  --font-display: 'Plus Jakarta Sans', 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: 'Fragment Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --text-xs: 0.8125rem;
@@ -141,22 +138,22 @@
 }
 
 [data-theme="dark"], .dark {
-  --bg-canvas: oklch(0.12 0.015 68);
-  --bg-elevated: oklch(0.18 0.015 68);
-  --bg-surface-active: oklch(0.22 0.018 68);
-  --bg-glass: oklch(0.18 0.015 68 / 0.72);
-  --bg-sunken: oklch(0.09 0.012 68);
-  --text-primary: oklch(0.97 0.005 68);
-  --text-secondary: oklch(0.80 0.010 68);
-  --text-muted: oklch(0.68 0.015 68);
-  --text-subtle: oklch(0.52 0.018 68);
-  --text-inverse: oklch(0.12 0.015 68);
-  --accent-foreground: oklch(0.98 0.005 68);
-  --border-hairline: oklch(1 0 0 / 0.07);
-  --border-subtle: oklch(1 0 0 / 0.04);
-  --highlight-specular: oklch(1 0 0 / 0.18);
+  --bg-canvas: oklch(0.115 0.006 260);
+  --bg-elevated: oklch(0.155 0.007 260);
+  --bg-surface-active: oklch(0.205 0.009 260);
+  --bg-glass: oklch(0.115 0.006 260 / 0.80);
+  --bg-sunken: oklch(0.085 0.005 260);
+  --text-primary: oklch(0.97 0.004 260);
+  --text-secondary: oklch(0.75 0.008 260);
+  --text-muted: oklch(0.58 0.008 260);
+  --text-subtle: oklch(0.45 0.008 260);
+  --text-inverse: oklch(0.115 0.006 260);
+  --accent-foreground: oklch(0.985 0.003 260);
+  --border-hairline: oklch(1 0 0 / 0.09);
+  --border-subtle: oklch(1 0 0 / 0.05);
+  --highlight-specular: oklch(1 0 0 / 0.16);
   --shadow-surface: 0 1px 2px 0 oklch(0 0 0 / 0.45), 0 0 0 1px var(--border-hairline);
-  --shadow-elevated: 0 4px 12px 0 oklch(0 0 0 / 0.50), 0 0 0 1px var(--border-hairline);
+  --shadow-elevated: 0 8px 24px -4px oklch(0 0 0 / 0.60), 0 0 0 1px var(--border-hairline);
 
   /* shadcn/ui & Tailwind Ecosystem Compatibility Aliases */
   --background: var(--surface-canvas);

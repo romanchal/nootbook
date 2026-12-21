@@ -126,7 +126,7 @@ All components MUST consume these semantic tokens directly. Never duplicate raw 
 
 | Pass # | Target Component | Modification | Tokens Touched | Verification |
 |---|---|---|---|---|
-| *None* | — | Initial baseline lock | Baseline | Verified against spec |
+| 1 | Global `:root` | Switched to Crisp Dark Modern SaaS (obsidian surfaces, indigo accent, sharp sans display font) per explicit user request | `--bg-*`, `--text-*`, `--accent-*`, `--border-*`, `--font-display` | Verified in `tokens.css` |
 
 ---
 

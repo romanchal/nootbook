@@ -286,10 +286,10 @@ export function PapersRepository() {
                           <Link
                             href={`/library/paper/${paper.id}`}
                             className="inline-flex items-center gap-1.5 rounded-[var(--radius-inner)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-active)]"
-                            title="Open dedicated printable page"
+                            title="Open in Split-Screen Paper Studio"
                           >
                             <Printer className="h-4 w-4 text-[var(--text-secondary)]" />
-                            <span>Print</span>
+                            <span>Studio</span>
                           </Link>
                         </div>
                       </td>

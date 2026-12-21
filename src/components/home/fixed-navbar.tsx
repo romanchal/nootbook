@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, ChevronDown, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 import { isMarketplaceWalletEnabled } from "@/lib/features";
 
 /**
@@ -11,29 +11,6 @@ import { isMarketplaceWalletEnabled } from "@/lib/features";
  */
 export function FixedNavbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [adminDropdownOpen, setAdminDropdownOpen] = useState(false);
-  const adminDropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!adminDropdownOpen) return;
-    const handlePointerDown = (e: MouseEvent) => {
-      if (
-        adminDropdownRef.current &&
-        !adminDropdownRef.current.contains(e.target as Node)
-      ) {
-        setAdminDropdownOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setAdminDropdownOpen(false);
-    };
-    document.addEventListener("mousedown", handlePointerDown);
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [adminDropdownOpen]);
 
   useEffect(() => {
     if (!mobileMenuOpen) {
@@ -93,51 +70,6 @@ export function FixedNavbar() {
               {link.label}
             </a>
           ))}
-
-          <div ref={adminDropdownRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setAdminDropdownOpen(!adminDropdownOpen)}
-              aria-expanded={adminDropdownOpen}
-              className="inline-flex items-center gap-1 whitespace-nowrap rounded-[var(--radius-inner)] px-3 py-1.5 text-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
-            >
-              <span>Consoles</span>
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-[var(--duration-fast)] ${
-                  adminDropdownOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {adminDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-60 rounded-[var(--radius-outer)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-1.5 shadow-[var(--shadow-elevated)]">
-                <Link
-                  href="/admin/college"
-                  onClick={() => setAdminDropdownOpen(false)}
-                  className="block rounded-[var(--radius-inner)] px-3 py-2 transition-colors hover:bg-[var(--bg-surface-active)]"
-                >
-                  <div className="text-sm font-semibold text-[var(--text-primary)]">
-                    College admin
-                  </div>
-                  <div className="text-xs text-[var(--text-secondary)]">
-                    PBCOE autonomous branches
-                  </div>
-                </Link>
-                <Link
-                  href="/admin/super"
-                  onClick={() => setAdminDropdownOpen(false)}
-                  className="mt-0.5 block rounded-[var(--radius-inner)] px-3 py-2 transition-colors hover:bg-[var(--bg-surface-active)]"
-                >
-                  <div className="text-sm font-semibold text-[var(--text-primary)]">
-                    Super admin
-                  </div>
-                  <div className="text-xs text-[var(--text-secondary)]">
-                    Platform governance
-                  </div>
-                </Link>
-              </div>
-            )}
-          </div>
         </nav>
 
         <div className="hidden lg:flex items-center shrink-0">
@@ -184,30 +116,13 @@ export function FixedNavbar() {
               </a>
             ))}
 
-            <div className="my-3 border-t border-[var(--border-hairline)]" />
-
-            <Link
-              href="/admin/college"
-              onClick={() => setMobileMenuOpen(false)}
-              className="rounded-[var(--radius-inner)] px-3 py-2.5 text-base font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-active)] hover:text-[var(--text-primary)]"
-            >
-              College admin console
-            </Link>
-            <Link
-              href="/admin/super"
-              onClick={() => setMobileMenuOpen(false)}
-              className="rounded-[var(--radius-inner)] px-3 py-2.5 text-base font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-active)] hover:text-[var(--text-primary)]"
-            >
-              Platform super admin
-            </Link>
-
             <div className="mt-4 flex flex-col gap-2.5 border-t border-[var(--border-hairline)] pt-4">
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
                 className="btn-primary w-full rounded-[var(--radius-inner)] py-3 text-center text-sm font-semibold"
               >
-                Sign in to college account
+                Sign in to student portal
               </Link>
               <Link
                 href="/library"

@@ -9,7 +9,7 @@ import {
 import { resolveReport } from "./reports";
 import { assignUserRole, revokeUserRole, updateUserStatus } from "./users";
 import { updateCommissionConfig } from "./config";
-import { createCollegeTenant, toggleCollegeStatus } from "./colleges";
+import { createCollegeTenant, toggleCollegeStatus, updateCollegeTenant } from "./colleges";
 import type { RoleName, UserStatus } from "@/generated/prisma/client";
 
 const resolveReportSchema = z.object({
@@ -254,6 +254,14 @@ export async function updateCommissionConfigAction(formData: FormData) {
   }
 }
 
+const updateCollegeSchema = z.object({
+  collegeId: z.string().min(1),
+  name: z.string().min(3),
+  slug: z.string().min(2),
+  city: z.string().min(2),
+  totalYears: z.coerce.number().int().min(4).max(8),
+});
+
 /**
  * Server action: Create a new college tenant (Super Admin only).
  */
@@ -263,9 +271,8 @@ export async function createCollegeAction(formData: FormData) {
   const parsed = createCollegeSchema.safeParse({
     name: formData.get("name"),
     slug: formData.get("slug"),
-    domain: formData.get("domain"),
+    emailDomain: formData.get("emailDomain") || formData.get("domain") || null,
     city: formData.get("city"),
-    state: formData.get("state"),
   });
 
   if (!parsed.success) {
@@ -282,9 +289,46 @@ export async function createCollegeAction(formData: FormData) {
     });
 
     revalidatePath("/admin/super");
+    revalidatePath("/");
     return { success: true };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Failed to create college." };
+  }
+}
+
+/**
+ * Server action: Update college details and year/semester/stage hierarchy (Super Admin only).
+ */
+export async function updateCollegeAction(formData: FormData) {
+  const user = await requireSuperAdminGuard();
+
+  const parsed = updateCollegeSchema.safeParse({
+    collegeId: formData.get("collegeId"),
+    name: formData.get("name"),
+    slug: formData.get("slug"),
+    city: formData.get("city"),
+    totalYears: formData.get("totalYears"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Invalid college update details." };
+  }
+
+  try {
+    await updateCollegeTenant({
+      collegeId: parsed.data.collegeId,
+      name: parsed.data.name,
+      slug: parsed.data.slug,
+      city: parsed.data.city,
+      totalYears: parsed.data.totalYears,
+      adminId: user.id,
+    });
+
+    revalidatePath("/admin/super");
+    revalidatePath("/");
+    return { success: true };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Failed to update college." };
   }
 }
 

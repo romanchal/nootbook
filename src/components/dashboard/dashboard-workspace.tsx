@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useTransition } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -18,6 +18,7 @@ import {
   LogOut,
   X,
   ArrowUpRight,
+  Sparkles,
 } from "lucide-react";
 import { signOut } from "@/features/auth/actions";
 import { isMarketplaceWalletEnabled } from "@/lib/features";
@@ -77,6 +78,7 @@ export function DashboardWorkspace({
   const [searchQuery, setSearchQuery] = useState("");
   const [kindFilter, setKindFilter] = useState<"ALL" | "LIBRARY" | "TASK">("ALL");
   const [inspectedItem, setInspectedItem] = useState<DashboardTableItem | null>(null);
+  const [isSigningOut, startSignOut] = useTransition();
 
   useEffect(() => {
     if (!inspectedItem) return;
@@ -108,19 +110,12 @@ export function DashboardWorkspace({
             : []),
         ]
       : [
+          { href: "/library/paper/res-pbcoe-ds-term1", label: "Paper studio", icon: Sparkles, active: false },
           { href: "/library/search", label: "Search papers", icon: Search, active: false },
           { href: "/library/upload", label: "Upload paper", icon: Plus, active: false },
           { href: "/library/bookmarks", label: "Bookmarks", icon: Bookmark, active: false },
         ]),
-    ...(user.canClassAdmin
-      ? [{ href: "/admin/class", label: "Class moderation", icon: ShieldCheck, active: false }]
-      : []),
-    ...(user.canCollegeAdmin
-      ? [{ href: "/admin/college", label: "College admin", icon: Building2, active: false }]
-      : []),
-    ...(user.canSuperAdmin
-      ? [{ href: "/admin/super", label: "Super admin", icon: Shield, active: false }]
-      : []),
+    // Admin and superadmin links are hidden from regular student/user views.
   ];
 
   const filteredItems = useMemo(() => {
@@ -187,16 +182,16 @@ export function DashboardWorkspace({
             </div>
           </div>
 
-          <form action={signOut}>
-            <button
-              type="submit"
-              title="Sign out"
-              aria-label="Sign out"
-              className="rounded-[var(--radius-inner)] p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </form>
+          <button
+            type="button"
+            onClick={() => startSignOut(() => { void signOut(); })}
+            disabled={isSigningOut}
+            title="Sign out"
+            aria-label="Sign out"
+            className="rounded-[var(--radius-inner)] p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer disabled:opacity-50"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </aside>
 
@@ -237,9 +232,9 @@ export function DashboardWorkspace({
 
             <Link
               href={isMarketplaceWalletEnabled ? "/tasks/new" : "/library/upload"}
-              className="btn-primary inline-flex items-center gap-1.5 rounded-[var(--radius-inner)] px-4 py-2 text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)] shrink-0"
+              className="btn-primary inline-flex items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-inner)] px-4 py-2 text-sm font-semibold transition-colors hover:bg-[var(--accent-hover)] shrink-0"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4 shrink-0" />
               <span>{isMarketplaceWalletEnabled ? "Post task" : "Upload paper"}</span>
             </Link>
           </div>
@@ -377,12 +372,20 @@ export function DashboardWorkspace({
                     </Link>
                   </>
                 ) : (
-                  <Link
-                    href="/library/bookmarks"
-                    className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors"
-                  >
-                    Saved bookmarks
-                  </Link>
+                  <>
+                    <Link
+                      href="/library/paper/res-pbcoe-ds-term1"
+                      className="font-medium text-[var(--accent-primary)] hover:underline transition-colors"
+                    >
+                      Open paper studio
+                    </Link>
+                    <Link
+                      href="/library/bookmarks"
+                      className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors"
+                    >
+                      Saved bookmarks
+                    </Link>
+                  </>
                 )}
               </div>
             </article>
