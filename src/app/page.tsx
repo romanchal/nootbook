@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Briefcase, BookOpen, Bell, MessageSquare } from "lucide-react";
+import { Briefcase, BookOpen, Bell, MessageSquare, ArrowRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
+import { CollegeLogo } from "@/components/college/college-logo";
 
 export const dynamic = "force-dynamic";
 
@@ -145,19 +146,25 @@ export default async function HomePage() {
                   <Link
                     key={college.id}
                     href={`/c/${college.slug}/library`}
-                    className="group flex h-full flex-col justify-between gap-4 rounded-[12px] border border-[#e2e8f0] bg-white p-6 transition-shadow hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]"
+                    className="institutional-card institutional-card-interactive group flex h-full flex-col justify-between gap-4 p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]"
                   >
-                    <div className="space-y-1">
-                      <h2 className="font-heading text-[16px] font-semibold leading-snug text-[#0f172a] group-hover:text-[#1d4ed8] transition-colors">
-                        {college.name}
-                      </h2>
-                      <p className="text-[14px] text-[#475569]">
-                        {college.city || "Nagpur"}
-                      </p>
+                    <div className="flex items-start gap-3.5">
+                      <CollegeLogo name={college.name} slug={college.slug} size="md" />
+                      <div className="min-w-0 space-y-1">
+                        <h2 className="font-heading text-[16px] font-semibold leading-snug text-[#0f172a] group-hover:text-[#1d4ed8] transition-colors">
+                          {college.name}
+                        </h2>
+                        <p className="text-[14px] text-[#475569]">
+                          {college.city || "Nagpur"}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-[12px] font-medium text-[#475569]">
-                      {college.departmentCount} departments · {college.totalYears} years
-                    </p>
+                    <div className="institutional-card-footer flex items-center justify-between gap-2 text-[12px] font-medium text-[#475569]">
+                      <span>
+                        {college.departmentCount} departments · {college.totalYears} years
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-[#475569] group-hover:text-[#1d4ed8] transition-colors" strokeWidth={1.75} />
+                    </div>
                   </Link>
                 ))}
               </div>
@@ -178,11 +185,13 @@ export default async function HomePage() {
                 return (
                   <div
                     key={item.title}
-                    className="flex h-full flex-col justify-between gap-4 rounded-[12px] border border-[#e2e8f0] bg-white p-6 transition-shadow hover:shadow-sm"
+                    className="institutional-card institutional-card-interactive flex h-full flex-col justify-between gap-4 p-6"
                   >
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Icon className="h-4 w-4 text-[#475569]" strokeWidth={1.75} />
+                    <div className="space-y-2.5">
+                      <div className="flex items-center gap-2.5">
+                        <div className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#e2e8f0] bg-[#f8fafc]">
+                          <Icon className="h-4 w-4 text-[#475569]" strokeWidth={1.75} />
+                        </div>
                         <h3 className="font-heading text-[16px] font-semibold text-[#0f172a]">
                           {item.title}
                         </h3>
@@ -192,12 +201,15 @@ export default async function HomePage() {
                       </p>
                     </div>
 
-                    <Link
-                      href={item.href}
-                      className="text-[14px] font-medium text-[#1d4ed8] hover:underline"
-                    >
-                      {item.cta}
-                    </Link>
+                    <div className="institutional-card-footer">
+                      <Link
+                        href={item.href}
+                        className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#1d4ed8] hover:underline"
+                      >
+                        <span>{item.cta}</span>
+                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </Link>
+                    </div>
                   </div>
                 );
               })}

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ExternalLink, Pencil } from "lucide-react";
+import { CollegeLogo } from "@/components/college/college-logo";
 import {
   createCollegeAction,
   toggleCollegeStatusAction,
@@ -258,9 +259,11 @@ export function CollegesManager({ colleges }: { colleges: CollegeItem[] }) {
               ) : (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-semibold text-foreground">{c.name}</h4>
+                    <div className="flex items-start gap-3">
+                      <CollegeLogo name={c.name} slug={c.slug} size="md" />
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h4 className="text-sm font-semibold text-foreground">{c.name}</h4>
                         <span
                           className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
                             c.active
@@ -283,6 +286,7 @@ export function CollegesManager({ colleges }: { colleges: CollegeItem[] }) {
                           </>
                         )}
                       </p>
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">

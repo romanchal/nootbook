@@ -194,7 +194,7 @@ export function LibrarySearchClient({
             <Link
               key={item.id}
               href={`/c/${collegeSlug}/library/paper/${item.id}`}
-              className="group flex flex-col justify-between gap-4 rounded-[12px] border border-[#e2e8f0] bg-white p-4 transition-shadow hover:shadow-sm"
+              className="institutional-card institutional-card-interactive group flex flex-col justify-between gap-4 p-5"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">

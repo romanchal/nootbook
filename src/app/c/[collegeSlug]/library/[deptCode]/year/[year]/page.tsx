@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { getCollegeBySlug, getYearSemestersRls } from "@/features/college/queries";
 
 export const dynamic = "force-dynamic";
@@ -49,14 +50,15 @@ export default async function YearSemestersPage({
           <Link
             key={sem.id}
             href={`/c/${college.slug}/library/${deptCode.toLowerCase()}/year/${data.year.number}/sem/${sem.number}`}
-            className="group flex flex-col justify-between gap-4 rounded-[12px] border border-[#e2e8f0] bg-white p-6 transition-shadow hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]"
+            className="institutional-card institutional-card-interactive group flex flex-col justify-between gap-4 p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]"
           >
             <h2 className="font-heading text-[16px] font-semibold text-[#0f172a] group-hover:text-[#1d4ed8] transition-colors">
               Semester {sem.number}
             </h2>
-            <p className="text-[12px] font-medium text-[#475569]">
-              {sem.stageCount || 3} stages · Term 1, Term 2, Semester Exam
-            </p>
+            <div className="institutional-card-footer flex items-center justify-between gap-2 text-[12px] font-medium text-[#475569]">
+              <span>{sem.stageCount || 3} stages · Term 1, Term 2, Semester Exam</span>
+              <ArrowRight className="h-4 w-4 text-[#475569] group-hover:text-[#1d4ed8] transition-colors" strokeWidth={1.75} />
+            </div>
           </Link>
         ))}
       </div>

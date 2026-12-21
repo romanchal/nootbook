@@ -118,7 +118,7 @@ export function StageStepperClient({
               return (
                 <div
                   key={off.id}
-                  className="flex flex-col justify-between gap-4 rounded-[12px] border border-[#e2e8f0] bg-white p-4 transition-shadow hover:shadow-sm"
+                  className="institutional-card institutional-card-interactive flex flex-col justify-between gap-4 p-5"
                 >
                   <div className="space-y-1">
                     <div className="flex items-start justify-between gap-2">

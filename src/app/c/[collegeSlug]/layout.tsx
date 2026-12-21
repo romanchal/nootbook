@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { CollegeNav } from "@/components/college/college-nav";
+import { CollegeLogo } from "@/components/college/college-logo";
 
 export default async function CollegeLayout({
   children,
@@ -34,9 +35,10 @@ export default async function CollegeLayout({
           </Link>
           <Link
             href={`/c/${college.slug}/library`}
-            className="font-heading text-[14px] font-semibold text-[#0f172a] truncate hover:text-[#1d4ed8] transition-colors"
+            className="flex items-center gap-2.5 min-w-0 font-heading text-[14px] font-semibold text-[#0f172a] hover:text-[#1d4ed8] transition-colors"
           >
-            {college.name}
+            <CollegeLogo name={college.name} slug={college.slug} size="sm" />
+            <span className="truncate">{college.name}</span>
           </Link>
           <CollegeNav collegeSlug={college.slug} />
         </div>
